@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KYN Health Passport</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1e7a46">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<script src="qrcode.min.js"></script>
+<style>
+/* Layout: theme picker strip above a single phone-width app; the app's ground turns green (all in range) or red (critical). v3: Nurse Assistant + two WhatsApp Health Trustees. */
+:root{
+  --ink:#14211b; --muted:#5b6b63; --line:#dfe6e1; --card:#ffffff;
+  --ok:#1f8a4c; --ok-bg:#e6f5ec; --warn:#b4530a; --warn-bg:#fff1e3; --mon:#1e5bb8; --mon-bg:#e8f0fc; --crit:#c62828; --crit-bg:#fde4e4; --crit-ground:#b71c1c;
+  --wa:#128c4a; --wa-bg:#e7f7ee;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --p:#1e7a46; --p-ink:#fff; --s:#c9a227; --t:#ffffff; --ground:#f3f6f4; --head-grad:linear-gradient(135deg,#1e7a46,#155c34);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:#eef1ef;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;margin:0}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+
+.picker{max-width:980px;margin:0 auto 18px;display:flex;flex-direction:column;gap:10px}
+.picker h1{font-size:1.5rem;font-weight:800}
+.picker p{margin:0;color:var(--muted);max-width:66ch}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.th{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.th[aria-pressed="true"]{border-color:var(--ink)}
+.th b{font-family:var(--display);font-size:.98rem}
+.th small{color:var(--muted);font-size:.78rem}
+.sw{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.sw i{flex:1}
+
+.stage{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+
+.app{border-radius:26px;overflow:hidden;background:var(--ground);box-shadow:0 18px 50px -20px rgba(20,33,27,.35);transition:background .35s;border:1px solid var(--line)}
+.app.good{background:#d7f0e0}
+.app.danger{background:var(--crit-ground)}
+.top{background:var(--head-grad);color:var(--p-ink);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.02em;line-height:1}
+.logo span{display:block;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:3px}
+.days{text-align:right;font-size:.75rem;opacity:.95}
+.days b{display:block;font-family:var(--display);font-size:1.3rem}
+.who{display:flex;justify-content:space-between;gap:10px;align-items:end;font-size:.82rem}
+.code{font-family:var(--mono);background:rgba(255,255,255,.16);padding:4px 8px;border-radius:6px;font-size:.78rem;letter-spacing:.04em}
+.goldline{height:4px;background:var(--s)}
+
+.body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.banner{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.banner h3{font-size:1.05rem}
+.banner p{margin:0;font-size:.88rem}
+.banner.ok{background:var(--ok);color:#fff}
+.banner.warn{background:var(--warn-bg);color:#6b3509;border:1px solid #f3c79c}
+.banner.mon{background:var(--mon-bg);color:#123a78;border:1px solid #bcd0f2}
+.banner.crit{background:#fff;color:var(--crit);border:2px solid #fff}
+.banner .num{font-family:var(--mono);font-weight:700;color:var(--ink)}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:14px;padding:11px 12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--line)}
+.tile[data-s="normal"]::before{background:var(--ok)}
+.tile[data-s="borderline"]::before{background:var(--mon)}
+.tile[data-s="high"]::before{background:var(--warn)}
+.tile[data-s="critical"]::before{background:var(--crit)}
+.tile[aria-pressed="true"]{outline:2px solid var(--p)}
+.tile .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tile .val{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .val small{font-family:var(--body);font-weight:400;font-size:.72rem;color:var(--muted);margin-left:3px}
+.chip{align-self:flex-start;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.06em}
+.chip.normal{background:var(--ok-bg);color:var(--ok)}
+.chip.borderline{background:var(--mon-bg);color:var(--mon)}
+.chip.high{background:var(--warn-bg);color:var(--warn)}
+.chip.critical{background:var(--crit-bg);color:var(--crit)}
+
+.card{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:1.05rem}
+.card .sub{font-size:.8rem;color:var(--muted);margin:-6px 0 0}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--body);font-size:10px;fill:var(--muted)}
+.chart .vl{font-family:var(--mono);font-size:10px;fill:var(--ink);font-weight:700}
+.log{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.log li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:.82rem;padding:7px 0;border-top:1px solid var(--line)}
+.log .d{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.log .n{min-width:0}
+.log .n em{display:block;color:var(--muted);font-style:normal;font-size:.76rem}
+.log .v{font-family:var(--mono);font-weight:700}
+.tip{border-radius:12px;padding:10px 12px;font-size:.86rem}
+.tip.good{background:var(--ok-bg);color:#14532d}
+.tip.bad{background:var(--crit-bg);color:#7f1d1d}
+.tip.mon{background:var(--mon-bg);color:#123a78}
+.tip.mid{background:var(--warn-bg);color:#6b3509}
+
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted);font-weight:700}
+input,select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%;min-width:0;font-size:16px}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--p);color:var(--p-ink);min-height:44px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--crit);border:1.5px dashed var(--crit)}
+.btn.alt{background:var(--s);color:var(--ink)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:11px 4px 12px;font-size:.76rem;font-weight:700;color:var(--muted);cursor:pointer;border-top:3px solid transparent;min-height:44px}
+.tabs button[aria-selected="true"]{color:var(--p);border-top-color:var(--p)}
+
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side .card h2{font-size:1.15rem}
+.wa{background:#e8ddd3;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bubble{background:#fff;border-radius:4px 12px 12px 12px;padding:9px 11px;font-size:.86rem;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.08);white-space:pre-line}
+.bubble .meta{display:block;font-size:.7rem;color:var(--muted);margin-top:4px;text-align:right}
+.bubble.red{border-left:4px solid var(--crit)}
+.bubble.amber{border-left:4px solid var(--warn)}
+.bubble.green{border-left:4px solid var(--ok)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.86rem;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);font-size:.82rem;overflow-wrap:anywhere}
+#qr{background:#fff;padding:10px;border-radius:12px;align-self:center;border:1px solid var(--line)}
+#qr img,#qr canvas{display:block;width:150px;height:150px}
+.note{font-size:.76rem;color:var(--muted);margin:0}
+.msg{font-size:.84rem;font-weight:700;margin:0}
+.hidden{display:none}
+.tierTag{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--s);color:var(--ink);padding:2px 8px;border-radius:99px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.seg button b{font-family:var(--display);font-size:1.05rem}
+.seg button span{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+.seg button[aria-pressed="true"]{border-color:var(--p);background:color-mix(in srgb,var(--p) 8%,#fff)}
+.kv dd.pv{font-family:var(--body);font-size:.9rem;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.nd-flag{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:.84rem;color:var(--ink);font-weight:400;flex-direction:row;cursor:pointer;background:#fff}
+.nd-flag input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--crit)}
+.nd-flag.on{border-color:var(--crit);background:var(--crit-bg)}
+.nd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nd-chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:.8rem;cursor:pointer;min-height:36px}
+.nd-chip[aria-pressed="true"]{background:var(--p);border-color:var(--p);color:var(--p-ink)}
+.nd-row{display:flex;gap:6px;align-items:center}.nd-row input{flex:1}.nd-row select{width:auto;flex:none}
+.nd-res{border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.nd-res.RED{background:var(--crit)}.nd-res.ORANGE{background:var(--warn)}.nd-res.BLUE{background:var(--mon)}
+.nd-res h3{color:#fff;font-size:1.15rem}.nd-res ul{margin:0;padding-left:1.1em;font-size:.86rem}
+.nd-res .lab{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.95}
+.nd-legend{display:grid;gap:5px;font-size:.78rem}
+.nd-legend span{border-radius:8px;padding:5px 8px}
+.nurse-id{display:flex;gap:12px;align-items:center}
+.nurse-av{width:52px;height:52px;border-radius:50%;background:var(--p);color:var(--p-ink);display:grid;place-items:center;flex:none}
+
+.lockico{width:54px;height:54px;border-radius:16px;background:var(--p);color:var(--p-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.84rem}
+.steps li{display:flex;gap:8px;align-items:flex-start}
+.steps li::before{content:"";flex:0 0 10px;height:10px;margin-top:5px;border-radius:50%;background:var(--line)}
+.steps li.done::before{background:var(--ok)}
+.steps li.run::before{background:var(--warn)}
+.secure{display:flex;gap:8px;align-items:center;font-size:.78rem;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:10px;padding:7px 10px}
+.secure i{font-style:normal;font-family:var(--mono);font-weight:500;color:var(--ink);margin-left:auto;font-size:.72rem}
+.block{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.block span{font-size:.74rem;border-radius:9px;padding:7px 8px;font-weight:700;text-align:center}
+.block .yes{background:var(--ok-bg);color:var(--ok)}
+.block .no{background:#f1f3f2;color:var(--muted);text-decoration:line-through}
+.scan{border:1.5px dashed var(--p);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.payload{font-family:var(--mono);font-size:.66rem;word-break:break-all;background:#f4f6f5;border-radius:8px;padding:8px;max-height:84px;overflow:auto;color:var(--muted);white-space:pre-wrap}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.82rem}
+.store{width:100%;border-collapse:collapse;font-size:.8rem}
+.store th,.store td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+.store th{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.toggle{display:flex;gap:8px;align-items:center;flex-direction:row;font-size:.84rem;color:var(--ink);font-weight:400}
+.toggle input{width:20px;height:20px;flex:none;accent-color:var(--p)}
+
+/* trustees */
+.tr{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.tr-head{display:flex;gap:10px;align-items:center}
+.tr-av{width:40px;height:40px;border-radius:50%;background:var(--wa-bg);color:var(--wa);display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
+.tr-head b{font-family:var(--display);font-size:1rem}
+.tr-head small{display:block;color:var(--muted);font-size:.78rem;font-family:var(--mono)}
+.tr-slot{margin-left:auto;white-space:nowrap;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--wa-bg);color:var(--wa);text-transform:uppercase;letter-spacing:.06em}
+.picks{display:grid;grid-template-columns:1fr;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.picks legend{font-size:.76rem;color:var(--muted);font-weight:700;padding:0;margin-bottom:2px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:12px;font-size:.84rem;color:var(--muted);text-align:center}
+.trlog{list-style:none;margin:0;padding:0;font-size:.76rem;color:var(--muted)}
+.trlog li{padding:4px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="picker">
+  <h1>KYN Health Passport with Nurse Assistant &middot; test build 5</h1>
+  <p>Test member <b>Jane Doe</b> (fictitious). Her passport is encrypted on the phone with AES-256 when she taps Save, and only the encrypted copy is kept. Nurse Doris, the built-in Nurse Assistant, checks how she feels. She can name up to two Health Trustees by WhatsApp, choose what each one receives, and revoke them at any time. Test PIN: <b style="font-family:var(--mono)">246810</b></p>
+  <div class="themes" id="themes"></div>
+</header>
+
+<main class="stage">
+  <section class="app" id="app" aria-label="Passport app preview">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">KYN<span>Know Your Numbers</span></div>
+        <div class="days" id="daysBox"><b id="daysLeft">-</b>days left</div>
+      </div>
+      <div class="who" id="whoBox">
+        <div><b id="memName">-</b><br><span style="opacity:.9" id="memLine">-</span><br><span class="tierTag" id="tierTop">Basic</span></div>
+        <span class="code" id="codeTop">-</span>
+      </div>
+    </div>
+    <div class="goldline"></div>
+
+    <!-- SETUP -->
+    <div class="body hidden" id="view-setup">
+      <div class="card">
+        <h2>Create your passport</h2>
+        <p class="sub">Your details stay on this phone. When you tap Save, a new 256-bit key is made and everything is encrypted.</p>
+        <form id="setupForm">
+          <label class="full">Activation code (from your flyer)<input id="sCode" value="KYN-JD7F-3K92-QXMY" autocomplete="off"></label>
+          <label class="full">Full name<input id="sName" value="Jane Doe" autocomplete="off"></label>
+          <label>Sex<select id="sSex"><option value="Female">Female</option><option value="Male">Male</option></select></label>
+          <label>Date of birth<input id="sDob" type="date" value="1980-03-14"></label>
+          <label>Choose 6-digit PIN<input id="sPin" type="password" inputmode="numeric" maxlength="6" value="246810"></label>
+          <label>Confirm PIN<input id="sPin2" type="password" inputmode="numeric" maxlength="6" value="246810"></label>
+          <label class="full">Health plan<select id="sPlan"><option>TriSecure</option><option>Agostini</option><option>Cardea Benefits Ltd</option></select></label>
+          <label>Tier<select id="sTier"><option value="basic">Basic, $75</option><option value="plus">Plus, $120</option></select></label>
+          <label>Age<input id="sAge" readonly tabindex="-1"></label>
+          <label class="toggle full"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
+          <label class="full" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
+          <label class="toggle full"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
+          <button class="btn full" type="submit" id="saveBtn">Save &amp; encrypt</button>
+        </form>
+        <ul class="steps" id="saveSteps" hidden>
+          <li data-k="key">Generate 256-bit key on this phone</li>
+          <li data-k="pin">Lock the key with your PIN (PBKDF2, 310,000 rounds)</li>
+          <li data-k="enc">Encrypt passport with AES-256-GCM</li>
+          <li data-k="qr">Build encrypted QR code</li>
+          <li data-k="rec">Make your recovery code</li>
+          <li data-k="wipe">Clear unencrypted copy</li>
+        </ul>
+        <p class="msg" id="setupMsg" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Moving from another phone?</h2>
+        <p class="sub">On your old phone go to Passport, Security, Move to a new phone. Paste the backup here and enter your PIN. Your readings, trustees and dates come with you.</p>
+        <form id="moveForm" style="grid-template-columns:1fr">
+          <label>Passport backup<textarea id="mvText" rows="3" style="border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-family:var(--mono);font-size:12px" placeholder="KYN-MOVE1...."></textarea></label>
+          <label>Your PIN<input id="mvPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button class="btn alt" type="submit">Restore my passport</button>
+        </form>
+        <p class="msg" id="mvMsg" role="status"></p>
+      </div>
+    </div>
+
+    <!-- LOCKED -->
+    <div class="body hidden" id="view-lock">
+      <div class="card" style="align-items:center;text-align:center">
+        <div class="lockico" aria-hidden="true">256</div>
+        <h2>Passport locked</h2>
+        <p class="sub" style="margin:0">Your passport is encrypted on this phone with AES-256. Enter your PIN to open it.</p>
+        <form id="unlockForm" style="width:100%;grid-template-columns:1fr">
+          <label>PIN<input id="uPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button class="btn" type="submit">Unlock</button>
+        </form>
+        <p class="msg" id="unlockMsg" role="status"></p>
+        <button class="btn alt" type="button" id="forgotBtn" style="width:100%">Forgot your PIN?</button>
+        <form id="recForm" hidden style="width:100%;grid-template-columns:1fr;text-align:left">
+          <label>Recovery code<input id="rcCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:var(--mono)"></label>
+          <label>New 6-digit PIN<input id="rcPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Confirm new PIN<input id="rcPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button class="btn" type="submit">Reset my PIN</button>
+        </form>
+        <p class="msg" id="rcMsg" role="status"></p>
+      </div>
+    </div>
+
+    <!-- RECOVERY CODE -->
+    <div class="body hidden" id="view-recovery">
+      <div class="card" style="text-align:center;align-items:center">
+        <div class="lockico" aria-hidden="true">KEY</div>
+        <h2>Write down your recovery code</h2>
+        <p class="sub" style="margin:0">If you forget your PIN, this code is the only way back into your passport. Nobody else, not even KYN, can open it for you.</p>
+        <div id="recCode" style="font-family:var(--mono);font-size:1.35rem;letter-spacing:.06em;background:var(--ok-bg);border-radius:12px;padding:14px 16px;color:var(--ink);overflow-wrap:anywhere"></div>
+        <p class="note">Write it on paper and keep it somewhere safe, away from your phone. Don't screenshot it or send it to anyone.</p>
+        <label class="toggle"><input type="checkbox" id="recOk"> I have written down my recovery code</label>
+        <button class="btn" type="button" id="recGo" disabled style="width:100%">Continue</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="body hidden" id="view-home">
+      <div id="banner"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="card">
+        <h2 id="chartTitle">Trend</h2>
+        <p class="sub" id="chartSub"></p>
+        <div id="chartBox"></div>
+        <div id="tipBox"></div>
+      </div>
+      <button class="btn alt" type="button" id="homeNurse">How are you feeling? Ask the Nurse Assistant</button>
+    </div>
+
+    <!-- READINGS -->
+    <div class="body hidden" id="view-trends">
+      <div class="card">
+        <h2>All readings</h2>
+        <p class="sub">Newest first. Source shows who entered it.</p>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+
+    <!-- ADD -->
+    <div class="body hidden" id="view-add">
+      <div class="card">
+        <h2>Add a reading</h2>
+        <form id="addForm">
+          <label class="full">Measure
+            <select id="fMeasure">
+              <option value="bp">Blood pressure</option>
+              <option value="glu">Fasting glucose</option>
+              <option value="pulse">Pulse</option>
+              <option value="chol">Total cholesterol</option>
+              <option value="spo2">Oxygen (SpO2)</option>
+            </select>
+          </label>
+          <label id="lblA">Systolic<input id="fA" inputmode="decimal" value="128"></label>
+          <label id="lblB">Diastolic<input id="fB" inputmode="decimal" value="82"></label>
+          <label>Entered by
+            <select id="fSrc"><option>Self</option><option>KYN Pharmacy (Bluetooth)</option><option>Doctor / Clinic (Bluetooth)</option><option>Lab (Bluetooth)</option></select>
+          </label>
+          <label>Date<input id="fDate" type="date"></label>
+          <label class="full">Note<input id="fNote" placeholder="e.g. after morning walk"></label>
+          <button class="btn full" type="submit">Save &amp; re-encrypt</button>
+        </form>
+        <p class="msg" id="addMsg" role="status"></p>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="demoCrit" type="button">Try a dangerous reading</button>
+        <button class="btn alt" id="demoReset" type="button">Reset sample readings</button>
+      </div>
+    </div>
+
+    <!-- NURSE ASSISTANT -->
+    <div class="body hidden" id="view-doris">
+      <div class="card">
+        <div class="nurse-id">
+          <div class="nurse-av" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/><rect x="10.6" y="2.4" width="2.8" height="1.4" rx=".4" fill="var(--s)"/></svg></div>
+          <div><h2>Nurse Assistant</h2><p class="sub" style="margin:0">Nurse Doris, your virtual nurse</p></div>
+        </div>
+        <p class="sub" style="margin:0">How are you feeling today? Nurse Doris gives one clear next step. Your answers save into your encrypted passport.</p>
+        <div class="nd-legend">
+          <span style="background:var(--crit-bg);color:var(--crit)"><b>RED:</b> get urgent help now. Call 511.</span>
+          <span style="background:var(--warn-bg);color:var(--warn)"><b>ORANGE:</b> see a doctor within 24 hours.</span>
+          <span style="background:var(--mon-bg);color:var(--mon)"><b>BLUE:</b> look after yourself and monitor.</span>
+        </div>
+      </div>
+      <form id="ndForm" novalidate style="display:flex;flex-direction:column;gap:12px">
+        <div class="card"><h2>1. Emergency check</h2><p class="sub">Tick any you have right now.</p><div id="ndFlags" style="display:flex;flex-direction:column;gap:6px"></div></div>
+        <div class="card"><h2>2. Vitals</h2>
+          <div class="block" style="grid-template-columns:1fr 1fr">
+            <label>Pulse<input id="ndPulse" inputmode="numeric" placeholder="e.g. 72"></label>
+            <label>Oxygen SpO2 %<input id="ndSpo2" inputmode="numeric" placeholder="e.g. 98"></label>
+          </div>
+          <label>Blood pressure<div class="nd-row"><input id="ndSys" inputmode="numeric" placeholder="Top"><span>/</span><input id="ndDia" inputmode="numeric" placeholder="Bottom"></div></label>
+          <label>Temperature<div class="nd-row"><input id="ndTemp" inputmode="decimal" placeholder="e.g. 37.0"><select id="ndTempU"><option value="C">°C</option><option value="F">°F</option></select></div></label>
+          <label>Blood sugar<div class="nd-row"><input id="ndSugar" inputmode="decimal" placeholder="e.g. 6.0"><select id="sugarU"><option value="mmol">mmol/L</option><option value="mg">mg/dL</option></select></div></label>
+        </div>
+        <div class="card"><h2>3. Pain</h2><div class="nd-chips" id="ndPain"></div>
+          <div id="ndPainMore" hidden><label>How bad? <span id="ndSevOut">5</span>/10<input id="ndSev" type="range" min="1" max="10" value="5" style="padding:0"></label>
+          <div class="block" style="grid-template-columns:1fr 1fr"><label>Started<select id="ndOnset"><option value="gradual">Gradually</option><option value="sudden">Suddenly</option></select></label>
+          <label>Worse with activity?<select id="ndExert"><option value="no">No</option><option value="yes">Yes</option></select></label></div></div>
+        </div>
+        <div class="card"><h2>4. Other symptoms</h2><div class="nd-chips" id="ndSyms"></div>
+          <label>In your own words<input id="ndText" placeholder="optional"></label>
+          <div class="block" style="grid-template-columns:1fr 1fr">
+            <label>How long?<select id="ndDur"><option value="0">Under 1 day</option><option value="1">1–3 days</option><option value="4">4–7 days</option><option value="8">1–2 weeks</option><option value="15">Over 2 weeks</option></select></label>
+            <label>Is it…<select id="ndTrend"><option value="same">The same</option><option value="better">Better</option><option value="worse">Worse</option><option value="repeat">Keeps coming back</option></select></label>
+          </div>
+          <label class="nd-flag"><input type="checkbox" id="ndWorried"><span>I am very worried, or this feels severe</span></label>
+        </div>
+        <div class="card"><h2>My long-term conditions</h2><p class="sub">Saved in your passport to tailor advice.</p><div class="nd-chips" id="ndConds"></div></div>
+        <button class="btn" type="submit">Ask Nurse Doris</button>
+        <p class="note">The Nurse Assistant is not a doctor and does not diagnose. Emergency? Call 511.</p>
+      </form>
+      <div id="ndOut"></div>
+    </div>
+
+    <!-- PASSPORT -->
+    <div class="body hidden" id="view-pass">
+      <div class="card">
+        <h2>My passport</h2>
+        <div class="secure">AES-256-GCM encrypted <i id="fp">key -</i></div>
+        <div id="qr" aria-label="Encrypted passport QR code"></div>
+        <p class="note" style="text-align:center">This QR holds your encrypted passport. A clinic can read it only after you enter your PIN on their scanner.</p>
+        <dl class="kv">
+          <dt>Name</dt><dd class="pv" id="pName">-</dd>
+          <dt>Sex</dt><dd class="pv" id="pSex">-</dd>
+          <dt>Date of birth</dt><dd class="pv" id="pDob">-</dd>
+          <dt>Age</dt><dd class="pv" id="pAge">-</dd>
+        </dl>
+        <dl class="kv" style="border-top:1px solid var(--line);padding-top:8px">
+          <dt>Passport code</dt><dd id="pCode">-</dd>
+          <dt>Tier</dt><dd id="pTier">-</dd>
+          <dt>Activated</dt><dd id="pAct">-</dd>
+          <dt>Expires</dt><dd id="pExp">-</dd>
+          <dt>Status</dt><dd id="pStat">-</dd>
+          <dt>Paid by</dt><dd id="pPaid">Insurer Wellness Benefit</dd>
+        </dl>
+      </div>
+
+      <div class="card" id="trCard">
+        <h2>Health Trustees</h2>
+        <p class="sub">Optional. Name up to two people you trust by their WhatsApp number. Tick what each one receives. You can change it or revoke them at any time.</p>
+        <div id="trList"></div>
+        <form id="trForm" style="grid-template-columns:1fr 1fr">
+          <label>Name<input id="trName" placeholder="e.g. Mary Doe" autocomplete="off"></label>
+          <label>Relationship<input id="trRel" placeholder="e.g. Sister" autocomplete="off"></label>
+          <label class="full">WhatsApp number<input id="trWa" placeholder="+1 246 555 0123" inputmode="tel" autocomplete="off"></label>
+          <fieldset class="full picks" id="trPicks"><legend>They receive</legend></fieldset>
+          <button class="btn wa full" type="submit" id="trSave">Add Health Trustee</button>
+        </form>
+        <p class="msg" id="trMsg" role="status"></p>
+        <details><summary style="cursor:pointer;font-size:.8rem;font-weight:700">Trustee history</summary><ul class="trlog" id="trLog"></ul></details>
+      </div>
+
+      <div class="card">
+        <h2>Share my passport</h2>
+        <p class="sub">You decide what is shared and with whom.</p>
+        <div class="block">
+          <span class="yes">QR scan + PIN</span><span class="yes">Bluetooth (nearby)</span>
+          <span class="yes">Email (encrypted)</span><span class="yes">WhatsApp (trustees)</span>
+          <span class="no" style="grid-column:1/-1">Cloud sync</span>
+        </div>
+        <div class="row">
+          <button class="btn" id="scanBtn" type="button">Test a clinic scan</button>
+          <button class="btn alt" id="btBtn" type="button">Test Bluetooth share</button>
+          <button class="btn alt" id="emBtn" type="button">Share by email</button>
+        </div>
+        <div class="scan" id="scanBox" hidden>
+          <b>Clinic scanner (simulated)</b>
+          <span class="note">The scanner read this encrypted text from the QR:</span>
+          <div class="payload" id="payloadTxt"></div>
+          <form id="scanForm" style="grid-template-columns:1fr auto;align-items:end">
+            <label>Patient enters PIN on scanner<input id="scanPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+            <button class="btn" type="submit">Decrypt</button>
+          </form>
+          <div id="scanOut"></div>
+        </div>
+        <div class="scan" id="btBox" hidden></div>
+        <div class="scan" id="emBox" hidden>
+          <b>Share by email</b>
+          <span class="note">Choose what to send. It is encrypted with AES-256 and can only be opened with a one-time code that you give the person separately.</span>
+          <label class="toggle"><input type="checkbox" id="emId" checked> Name, sex, date of birth and age</label>
+          <label class="toggle"><input type="checkbox" id="emLatest" checked> Latest reading of each measure</label>
+          <label class="toggle"><input type="checkbox" id="emHist"> Full reading history</label>
+          <label class="toggle"><input type="checkbox" id="emChecks"> Nurse Assistant check results</label>
+          <label>Recipient's email<input id="emTo" type="email" placeholder="doctor@example.com" autocomplete="off"></label>
+          <button class="btn" id="emGo" type="button">Encrypt for email</button>
+          <div id="emOut"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Membership</h2>
+        <div class="seg" role="group" aria-label="Choose tier">
+          <button type="button" data-tier="basic" aria-pressed="true"><b>Basic</b><span>$75 / 24 months</span></button>
+          <button type="button" data-tier="plus" aria-pressed="false"><b>Plus</b><span>$120 / 24 months</span></button>
+        </div>
+        <label>Renewal code<input id="rCode" placeholder="KYN-R-XXXX-XXXX" autocomplete="off"></label>
+        <button class="btn" id="renewBtn" type="button">Apply renewal code</button>
+        <p class="msg" id="renewMsg" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>My benefits</h2>
+        <ul class="log" id="benefits"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Security</h2>
+        <div class="row">
+          <button class="btn alt" id="lockBtn" type="button">Lock now</button>
+          <button class="btn" id="moveBtn" type="button">Move to a new phone</button>
+          <button class="btn alt" id="newRecBtn" type="button">New recovery code</button>
+          <button class="btn ghost" id="wipeBtn" type="button">Delete passport</button>
+        </div>
+        <div class="scan" id="moveBox" hidden>
+          <b>Your encrypted passport backup</b>
+          <span class="note">Copy this and paste it on your new phone under "Moving from another phone?". It stays locked with your PIN, so it is safe to send to yourself by email or WhatsApp. Never send your PIN with it.</span>
+          <div class="payload" id="moveTxt" style="max-height:110px"></div>
+          <button class="btn" type="button" id="moveCopy">Copy backup</button>
+          <span class="note">Once the new phone is working, tap Delete passport here so only one phone holds it.</span>
+        </div>
+        <div class="confirm" id="wipeConfirm" hidden>
+          <span>This erases the encrypted passport from this phone. It cannot be recovered without your recovery code.</span>
+          <button class="btn ghost" id="wipeYes" type="button">Yes, delete</button>
+          <button class="btn alt" id="wipeNo" type="button">Keep it</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs hidden" role="tablist" id="tabs">
+      <button role="tab" data-v="home" aria-selected="true">Home</button>
+      <button role="tab" data-v="trends" aria-selected="false">Readings</button>
+      <button role="tab" data-v="add" aria-selected="false">Add</button>
+      <button role="tab" data-v="doris" aria-selected="false">Nurse</button>
+      <button role="tab" data-v="pass" aria-selected="false">Passport</button>
+    </nav>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>What is stored, and where</h2>
+      <div style="overflow-x:auto">
+      <table class="store">
+        <tr><th>Place</th><th>Holds</th></tr>
+        <tr><td><b>Member's phone</b></td><td>Everything, encrypted with AES-256-GCM, including the trustees and what each may receive. The key is locked by the member's PIN (secure chip in the real app).</td></tr>
+        <tr><td><b>Code registry</b></td><td>A one-way hash of the passport code, tier and dates. No name, birth date or readings.</td></tr>
+        <tr><td><b>Alert relay</b></td><td>The member's WhatsApp number, the current alert level, and each trustee's WhatsApp number with an alert on/off flag, only if the member opts in. Never readings.</td></tr>
+        <tr><td><b>Trustee's WhatsApp</b></td><td>Only the details the member ticked for that trustee, sent from the member's own WhatsApp (end-to-end encrypted). Revoking stops future messages; it cannot recall ones already sent.</td></tr>
+        <tr><td><b>Email</b></td><td>Only what the member chooses to send, encrypted. Opened with a one-time code given separately.</td></tr>
+        <tr><td><b>Clinic scanner</b></td><td>Decrypted view for the visit only, then cleared.</td></tr>
+      </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Alerts</h2>
+      <p class="sub" id="waRule"></p>
+      <div class="wa" id="wa"></div>
+      <p class="note">Alerts are worked out on the phone. The relay receives only the alert level, never the reading. Readings reach a trustee only if the member ticked them and taps Send.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ---------- themes ---------- */
+const THEMES=[
+  {id:"island",name:"Island Green",desc:"Green, white, gold",p:"#1e7a46",ink:"#fff",s:"#c9a227",ground:"#f3f7f4",grad:"linear-gradient(135deg,#1e7a46,#12552f)"},
+  {id:"sunrise",name:"Sunrise Orange",desc:"Orange, white, blue",p:"#e8761c",ink:"#fff",s:"#1b4f8a",ground:"#fdf6ef",grad:"linear-gradient(135deg,#f08a2c,#d4600f)"},
+  {id:"royal",name:"Royal Blue & Gold",desc:"Blue, gold, white",p:"#1b4f8a",ink:"#fff",s:"#d4af37",ground:"#f2f5fa",grad:"linear-gradient(135deg,#1b4f8a,#0f325c)"},
+  {id:"citrus",name:"Citrus Grove",desc:"Green, orange, white",p:"#2e8b57",ink:"#fff",s:"#f28c28",ground:"#f6f8f2",grad:"linear-gradient(120deg,#2e8b57 0%,#2e8b57 60%,#f28c28 60%,#f28c28 100%)"},
+  {id:"gold",name:"Gold Standard",desc:"Gold, blue, green",p:"#b8901f",ink:"#14211b",s:"#1b4f8a",ground:"#faf7ee",grad:"linear-gradient(135deg,#e2bf4f,#b8901f)"}
+];
+/* ---------- measures ---------- */
+const MEAS={
+  bp:{name:"Blood pressure",unit:"mmHg",two:true,a:"Systolic",b:"Diastolic",min:60,max:200,
+    cls:(s,d)=> (s>=180||d>=120||s<80)?"critical":(s>=160||d>=100||s<90)?"high":(s>=130||d>=80)?"borderline":"normal",
+    bands:[[0,130,"ok"],[130,160,"warn"],[160,180,"warn2"],[180,400,"crit"]]},
+  glu:{name:"Fasting glucose",unit:"mmol/L",min:2,max:20,
+    cls:v=> (v<3.0||v>=22.2)?"critical":(v<3.9||v>=7)?"high":v>=5.6?"borderline":"normal",
+    bands:[[0,3,"crit"],[3,3.9,"warn2"],[3.9,5.6,"ok"],[5.6,7,"warn"],[7,22.2,"warn2"],[22.2,50,"crit"]]},
+  pulse:{name:"Pulse",unit:"bpm",min:40,max:140,
+    cls:v=> (v<40||v>130)?"critical":(v<50||v>100)?"high":"normal",
+    bands:[[0,40,"crit"],[40,50,"warn2"],[50,100,"ok"],[100,130,"warn2"],[130,300,"crit"]]},
+  chol:{name:"Total cholesterol",unit:"mmol/L",min:3,max:8,
+    cls:v=> v>=6.2?"high":v>=5.2?"borderline":"normal",
+    bands:[[0,5.2,"ok"],[5.2,6.2,"warn"],[6.2,20,"warn2"]]},
+  spo2:{name:"Oxygen (SpO2)",unit:"%",min:85,max:100,
+    cls:v=> v<92?"critical":v<95?"high":"normal",
+    bands:[[0,92,"crit"],[92,95,"warn2"],[95,101,"ok"]]}
+};
+const TIPS={
+  bp:{normal:"Great control. Keep salt low, stay active 30 minutes a day and keep checking weekly.",borderline:"A little high. Cut back on salt and processed food, limit alcohol, walk daily and recheck in a week.",high:"High. See your pharmacist or doctor within 24 hours, and take medicines as prescribed.",critical:"Dangerously high. Seek medical care now. Call 511 (ambulance) if you have chest pain, severe headache, weakness or trouble speaking."},
+  glu:{normal:"In range. Keep regular meals, plenty of vegetables and water instead of sweet drinks.",borderline:"Pre-diabetes range. Swap sugary drinks, add fibre and aim for 150 minutes of activity a week.",high:"Outside the safe range. See your doctor within 24 hours. If it is low, take 15 g of fast sugar now and re-check in 15 minutes.",critical:"Dangerous sugar level. If low, take fast sugar now. Get urgent medical help, or call 511."},
+  pulse:{normal:"Healthy resting pulse.",borderline:"Slightly outside range. Recheck after resting for 5 minutes.",high:"Outside the usual resting range (50–100). See your doctor within 24 hours.",critical:"Abnormal pulse. Seek medical care now."},
+  chol:{normal:"Good level. Keep up fibre, fish and nuts.",borderline:"Borderline. Cut fried foods and fatty meats; ask about a full lipid panel.",high:"High. See your doctor to discuss your heart risk.",critical:""},
+  spo2:{normal:"Normal oxygen level.",borderline:"Slightly low. Recheck at rest with warm hands.",high:"Lower than normal. See your doctor within 24 hours.",critical:"Very low oxygen. Get emergency care now."}
+};
+const SAMPLE=()=>[
+  {m:"bp",a:146,b:94,d:"2026-07-06",src:"KYN Pharmacy (Bluetooth)",note:"First passport check"},
+  {m:"bp",a:141,b:91,d:"2026-07-27",src:"Self",note:""},
+  {m:"bp",a:138,b:88,d:"2026-08-17",src:"Self",note:"Cut salt at dinner"},
+  {m:"bp",a:134,b:86,d:"2026-09-07",src:"Doctor / Clinic (Bluetooth)",note:"Started evening walks"},
+  {m:"bp",a:131,b:84,d:"2026-09-28",src:"Self",note:""},
+  {m:"bp",a:127,b:82,d:"2026-10-19",src:"KYN Pharmacy (Bluetooth)",note:"Good progress"},
+  {m:"glu",a:6.4,d:"2026-07-06",src:"KYN Pharmacy (Bluetooth)",note:"Fasting"},
+  {m:"glu",a:6.1,d:"2026-08-17",src:"Self",note:""},
+  {m:"glu",a:5.8,d:"2026-09-28",src:"Self",note:"Swapped soft drinks for water"},
+  {m:"glu",a:5.4,d:"2026-10-19",src:"Lab (Bluetooth)",note:""},
+  {m:"pulse",a:84,d:"2026-07-06",src:"KYN Pharmacy (Bluetooth)",note:""},
+  {m:"pulse",a:76,d:"2026-10-19",src:"KYN Pharmacy (Bluetooth)",note:""},
+  {m:"chol",a:6.0,d:"2026-07-06",src:"Lab (Bluetooth)",note:"Lipid panel"},
+  {m:"chol",a:5.3,d:"2026-10-12",src:"Lab (Bluetooth)",note:""},
+  {m:"spo2",a:98,d:"2026-10-19",src:"KYN Pharmacy (Bluetooth)",note:""}
+];
+const TODAY=new Date("2026-11-26T12:00:00");
+const TIERS={basic:{name:"Basic",price:"$75"},plus:{name:"Plus",price:"$120"}};
+const RANK={normal:0,borderline:1,high:2,critical:3};
+const LABEL={normal:"Normal",borderline:"Watch",high:"See doctor",critical:"Danger"};
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const addMonths=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const ageOf=d=>{let a=TODAY.getFullYear()-d.getFullYear();const m=TODAY.getMonth()-d.getMonth();if(m<0||(m===0&&TODAY.getDate()<d.getDate()))a--;return a};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- crypto (AES-256-GCM, PBKDF2-SHA256) ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64u={to:u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),
+  from:s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const ITER=310000;
+async function kekFromPin(pin,salt){const base=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function gcmEnc(key,bytes){const iv=rnd(12);const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,bytes));return {iv,ct}}
+async function gcmDec(key,iv,ct){return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct))}
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;a.forEach(x=>{o.set(x,i);i+=x.length});return o};
+async function fingerprint(raw){const h=new Uint8Array(await crypto.subtle.digest("SHA-256",raw));return [...h.slice(0,6)].map(x=>x.toString(16).padStart(2,"0")).join(":").toUpperCase()}
+
+let S=null;
+let dataKey=null, rawKey=null, wrap=null, rwrap=null;
+let qrPayload="", sel="bp", theme=THEMES[0];
+
+async function newKeyAndWrap(pin){
+  rawKey=rnd(32);
+  dataKey=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+  const salt=rnd(16);const kek=await kekFromPin(pin,salt);const w=await gcmEnc(kek,rawKey);
+  wrap={salt,iv:w.iv,wk:w.ct};
+}
+async function persist(){
+  const body=await gcmEnc(dataKey,enc.encode(JSON.stringify(S)));
+  const vault={v:1,salt:b64u.to(wrap.salt),kiv:b64u.to(wrap.iv),wk:b64u.to(wrap.wk),iv:b64u.to(body.iv),ct:b64u.to(body.ct)};
+  if(rwrap){vault.rs=b64u.to(rwrap.salt);vault.riv=b64u.to(rwrap.iv);vault.rwk=b64u.to(rwrap.wk)}
+  ls.set("kyn-vault",JSON.stringify(vault));
+  await buildQR();
+}
+function summary(){
+  const latest={};Object.keys(MEAS).forEach(m=>{const r=latestOf(m);if(r)latest[m]=[MEAS[m].two?`${r.a}/${r.b}`:r.a,classify(r)[0],r.d]});
+  return {n:S.member.name,s:S.member.sex[0],d:S.member.dob,c:S.pass.code,t:S.tier,a:S.pass.act,e:S.pass.exp,r:latest};
+}
+async function buildQR(){
+  const body=await gcmEnc(dataKey,enc.encode(JSON.stringify(summary())));
+  qrPayload="KYN1."+b64u.to(cat(wrap.salt,wrap.iv,wrap.wk,body.iv,body.ct));
+  renderQR();
+}
+async function openPayload(payload,pin){
+  const raw=b64u.from(payload.replace(/^KYN1\./,""));
+  const salt=raw.slice(0,16),kiv=raw.slice(16,28),wk=raw.slice(28,76),iv=raw.slice(76,88),ct=raw.slice(88);
+  const kek=await kekFromPin(pin,salt);const key=await gcmDec(kek,kiv,wk);
+  const k=await crypto.subtle.importKey("raw",key,{name:"AES-GCM"},false,["decrypt"]);
+  return JSON.parse(dec.decode(await gcmDec(k,iv,ct)));
+}
+function migrate(){ // older builds kept one trustee
+  if(!S.trustees){S.trustees=[];if(S.trustee){const t=S.trustee;const wa=normWa(t.contact||"");
+    if(wa)S.trustees.push({id:"t"+Date.now(),name:t.name,rel:t.rel||"",wa,since:t.since||TODAY.toISOString().slice(0,10),share:{red:true,orange:true,latest:t.what==="alerts+numbers",checks:false,ident:false,conds:false}})}
+    delete S.trustee}
+  S.trLog=S.trLog||[];
+}
+async function unlock(pin){
+  const v=JSON.parse(ls.get("kyn-vault"));
+  const salt=b64u.from(v.salt),kiv=b64u.from(v.kiv),wk=b64u.from(v.wk);
+  const kek=await kekFromPin(pin,salt);
+  rawKey=await gcmDec(kek,kiv,wk);
+  dataKey=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+  wrap={salt,iv:kiv,wk};
+  rwrap=v.rwk?{salt:b64u.from(v.rs),iv:b64u.from(v.riv),wk:b64u.from(v.rwk)}:null;
+  S=JSON.parse(dec.decode(await gcmDec(dataKey,b64u.from(v.iv),b64u.from(v.ct))));
+  migrate();
+}
+function lock(){S=null;dataKey=null;rawKey=null;wrap=null;rwrap=null;qrPayload="";show("lock")}
+/* recovery code: a second lock on the same 256-bit key, opened by a 16-character code */
+const RAL="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const recNorm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function newRecovery(){const r=crypto.getRandomValues(new Uint32Array(16));const raw=[...r].map(x=>RAL[x%31]).join("");
+  const salt=rnd(16);const kek=await kekFromPin(raw,salt);const w=await gcmEnc(kek,rawKey);rwrap={salt,iv:w.iv,wk:w.ct};
+  return raw.match(/.{4}/g).join("-")}
+async function recoverWith(code,newPin){
+  const v=JSON.parse(ls.get("kyn-vault"));if(!v.rwk)throw new Error("none");
+  const kek=await kekFromPin(recNorm(code),b64u.from(v.rs));
+  rawKey=await gcmDec(kek,b64u.from(v.riv),b64u.from(v.rwk));
+  dataKey=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+  S=JSON.parse(dec.decode(await gcmDec(dataKey,b64u.from(v.iv),b64u.from(v.ct))));migrate();
+  rwrap={salt:b64u.from(v.rs),iv:b64u.from(v.riv),wk:b64u.from(v.rwk)};
+  const salt=rnd(16);const k2=await kekFromPin(newPin,salt);const w=await gcmEnc(k2,rawKey);wrap={salt,iv:w.iv,wk:w.ct};
+  await persist();
+}
+
+/* ---------- views ---------- */
+const VIEWS=["setup","lock","recovery","home","trends","add","doris","pass"];
+function show(v){
+  VIEWS.forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+  const inside=!["setup","lock","recovery"].includes(v);
+  $("tabs").classList.toggle("hidden",!inside);$("whoBox").style.display=inside?"":"none";$("daysBox").style.display=inside?"":"none";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  if(!inside){$("app").classList.remove("danger","good");renderWA(null)}
+}
+
+/* ---------- theme picker ---------- */
+function applyTheme(t){
+  theme=t;const R=document.documentElement.style;
+  R.setProperty("--p",t.p);R.setProperty("--p-ink",t.ink);R.setProperty("--s",t.s);R.setProperty("--ground",t.ground);R.setProperty("--head-grad",t.grad);
+  document.querySelectorAll(".th").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===t.id));
+  ls.set("kyn-theme",t.id);if(S)renderChart();renderQR();
+}
+function buildPicker(){
+  $("themes").innerHTML=THEMES.map((t,i)=>`<button class="th" data-id="${t.id}" aria-pressed="false" type="button">
+    <span class="sw"><i style="background:${t.p}"></i><i style="background:${t.s}"></i><i style="background:#fff"></i><i style="background:${t.ground}"></i></span>
+    <b>${i+1}. ${t.name}</b><small>${t.desc}</small></button>`).join("");
+  $("themes").onclick=e=>{const b=e.target.closest(".th");if(b)applyTheme(THEMES.find(t=>t.id===b.dataset.id))};
+}
+
+/* ---------- rendering ---------- */
+function classify(r){const M=MEAS[r.m];return M.two?M.cls(r.a,r.b):M.cls(r.a)}
+function latestOf(m){return S.data.filter(r=>r.m===m).sort((x,y)=>x.d<y.d?-1:1).at(-1)}
+const valTxt=r=>MEAS[r.m].two?`${r.a}/${r.b}`:`${r.a}`;
+function worstNow(){let worst="normal",worstR=null;Object.keys(MEAS).forEach(m=>{const r=latestOf(m);if(!r)return;const s=classify(r);if(RANK[s]>RANK[worst]){worst=s;worstR=r}});return {worst,worstR}}
+
+function render(){
+  if(!S)return;
+  const {worst,worstR}=worstNow();
+  $("tiles").innerHTML=Object.keys(MEAS).map(m=>{const r=latestOf(m);if(!r)return"";const s=classify(r);
+    return `<button class="tile" type="button" data-m="${m}" data-s="${s}" aria-pressed="${m===sel}">
+      <span class="lbl">${MEAS[m].name}</span><span class="val">${valTxt(r)}<small>${MEAS[m].unit}</small></span><span class="chip ${s}">${LABEL[s]}</span></button>`}).join("")||`<p class="note">No readings yet. Add your first reading from the Add tab.</p>`;
+  const app=$("app");app.classList.toggle("danger",worst==="critical");app.classList.toggle("good",worst==="normal"&&S.data.length>0);
+  let b;
+  if(worst==="critical") b=`<div class="banner crit"><h3>Urgent: dangerous reading</h3><p>${MEAS[worstR.m].name} <span class="num">${valTxt(worstR)} ${MEAS[worstR.m].unit}</span>. Seek medical care now. Ambulance: <b>511</b>.</p></div>`;
+  else if(worst==="normal") b=`<div class="banner ok"><h3>All your numbers are in range</h3><p>Keep it up. Next free check at KYN Pharmacy any time.</p></div>`;
+  else b=`<div class="banner ${worst==="high"?"warn":"mon"}"><h3>${worst==="high"?"See a doctor within 24 hours":"A few readings need watching"}</h3><p>${MEAS[worstR.m].name} is ${LABEL[worst].toLowerCase()} at <span class="num">${valTxt(worstR)}</span>. You'll get a weekly reminder until it's back in range.</p></div>`;
+  $("banner").innerHTML=b;
+  if(!latestOf(sel))sel=Object.keys(MEAS).find(m=>latestOf(m))||"bp";
+  renderChart();renderLog();renderWA(worst,worstR);renderPass();if(window.ndSync)ndSync();
+}
+function renderChart(){
+  const M=MEAS[sel];const rows=S.data.filter(r=>r.m===sel).sort((x,y)=>x.d<y.d?-1:1).slice(-8);
+  $("chartTitle").textContent=M.name+" trend";
+  if(!rows.length){$("chartSub").textContent="No readings yet";$("chartBox").innerHTML="";$("tipBox").innerHTML="";return}
+  $("chartSub").textContent=`${rows.length} readings · ${M.unit} · shaded bands show target ranges`;
+  const W=360,H=190,L=34,Rr=22,T=14,B=28;
+  let lo=M.min,hi=M.max;rows.forEach(r=>{lo=Math.min(lo,r.b??r.a,r.a);hi=Math.max(hi,r.a)});
+  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));const n=rows.length;const x=i=>L+(W-L-Rr)*(n<2?.5:i/(n-1));
+  const col={ok:"#1f8a4c",warn:"#1e5bb8",warn2:"#b4530a",crit:"#c62828"},op={ok:.12,warn:.10,warn2:.15,crit:.14};
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${M.name} chart">`;
+  M.bands.forEach(([a,b2,k])=>{const y1=y(Math.min(b2,hi)),y0=y(Math.max(a,lo));if(y0>y1)s+=`<rect x="${L}" y="${y1}" width="${W-L-Rr}" height="${y0-y1}" fill="${col[k]}" fill-opacity="${op[k]}"/>`});
+  for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#14211b" stroke-opacity=".07"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${+v.toFixed(v<20?1:0)}</text>`}
+  const line=(k,c)=>{s+=`<polyline points="${rows.map((r,i)=>`${x(i)},${y(r[k])}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    rows.forEach((r,i)=>{const st=classify(r);const dot=st==="normal"?"#1f8a4c":st==="critical"?"#c62828":st==="borderline"?"#1e5bb8":"#b4530a";
+      s+=`<circle cx="${x(i)}" cy="${y(r[k])}" r="${i===n-1?5.5:4}" fill="${dot}" stroke="#fff" stroke-width="1.5"/><text class="vl" x="${x(i)}" y="${y(r[k])-8}" text-anchor="middle">${r[k]}</text>`})};
+  line("a",theme.p);if(M.two)line("b",theme.s);
+  rows.forEach((r,i)=>{if(n<=6||i%2===0||i===n-1)s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${new Date(r.d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</text>`});
+  $("chartBox").innerHTML=s+"</svg>";
+  const last=rows.at(-1),st=classify(last),cls=st==="normal"?"good":st==="critical"?"bad":st==="borderline"?"mon":"mid";
+  $("tipBox").innerHTML=`<div class="tip ${cls}"><b>${st==="normal"?"Good practice":"What to do"}:</b> ${TIPS[sel][st]}${last.note?`<br><span style="opacity:.8">Note: ${esc(last.note)}</span>`:""}</div>`;
+}
+function renderLog(){
+  $("log").innerHTML=[...S.data].sort((x,y)=>x.d<y.d?1:-1).map(r=>{const s=classify(r);
+    return `<li><span class="d">${r.d.slice(5)}</span><span class="n">${MEAS[r.m].name} <span class="chip ${s}">${LABEL[s]}</span><em>${esc(r.src)}${r.note?" · "+esc(r.note):""}</em></span><span class="v">${valTxt(r)}</span></li>`}).join("")||`<li><span></span><span class="n">No readings yet.</span><span></span></li>`;
+}
+function renderWA(worst,r){
+  if(!S){$("waRule").textContent="Locked. Alerts keep running on the phone.";$("wa").innerHTML="";return}
+  const via=S.wa.on?"WhatsApp (via alert relay)":"Phone notification only (WhatsApp off)";
+  const day=["Mon","Tue","Wed"];let rule,html="";const tag=S.wa.on?"KYN":"KYN app";
+  if(worst==="critical"){rule=`Danger: immediate alert, then daily until a clinician marks it reviewed. ${via}.`;
+    html=day.map(d=>`<div class="bubble red"><b>${tag} URGENT</b><br>Your Health Passport has an urgent alert. Please seek medical care now or call 511. Open KYN for details.<span class="meta">${d} 08:00</span></div>`).join("");}
+  else if(worst==="normal"){rule=`All clear: a monthly reminder to test. ${via}.`;
+    html=`<div class="bubble green"><b>${tag}</b><br>Well done! Pop in for your free monthly check.<span class="meta">1st of month</span></div>`;}
+  else{rule=`Borderline or high: one nudge a week until back in range. ${via}.`;
+    html=`<div class="bubble amber"><b>${tag} weekly check-in</b><br>One of your numbers needs watching. Small changes help: less salt, a 30-minute walk, water instead of sweet drinks. Open KYN to log this week's reading.<span class="meta">Mon 09:00</span></div>`;}
+  const told=[];
+  (S.trustees||[]).forEach(tr=>{
+    const goes=(worst==="critical"&&tr.share.red)||(worst==="high"&&tr.share.orange);if(!goes)return;told.push(tr.name);
+    html+=`<div class="bubble ${worst==="critical"?"red":"amber"}"><b>To ${esc(tr.name)} (Health Trustee)</b><br>${esc(S.member.name)}'s KYN Passport has ${worst==="critical"?"an urgent alert. Please check on them now. If needed, call 511.":"a reading that needs a doctor within 24 hours. Please check in with them."}<span class="meta">${worst==="critical"?"Immediately, then daily":"Weekly"}</span></div>`});
+  if(told.length)rule+=` Also told: ${told.join(" and ")}.`;
+  $("waRule").textContent=rule;$("wa").innerHTML=html;
+}
+function renderPass(){
+  const exp=new Date(S.pass.exp+"T00:00:00"),act=new Date(S.pass.act+"T00:00:00"),dob=new Date(S.member.dob+"T00:00:00");
+  const left=Math.max(0,Math.ceil((exp-TODAY)/864e5));const T=TIERS[S.tier];
+  $("daysLeft").textContent=left;$("codeTop").textContent=S.pass.code;$("memName").textContent=S.member.name;
+  $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;$("tierTop").textContent=T.name;
+  $("pName").textContent=S.member.name;$("pSex").textContent=S.member.sex;$("pDob").textContent=fmt(dob);$("pAge").textContent=ageOf(dob)+" years";
+  $("pCode").textContent=S.pass.code;$("pPaid").textContent=`${S.plan||"Insurer"} Wellness Benefit`;$("pTier").textContent=`${T.name} (${T.price} / 24 months)`;
+  $("pAct").textContent=fmt(act);$("pExp").textContent=fmt(exp);
+  $("pStat").textContent=left===0?"Expired, renew to continue":left<=60?"Active, expiring soon":"Active";
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tier===S.tier));
+  renderTrustees();
+  const base=[["App, trends and alerts","Both tiers","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Free BP and glucose check","Every pharmacy visit","Active"],["10% off wellness products","KYN Pharmacy","Active"],
+    ["Free glucometer / BP monitor","Sponsor-funded, if eligible",S.tier==="plus"?"Priority":"Eligible"],["Monthly giveaway draw","Log 4 readings this month","2 of 4"]];
+  const extra=S.tier==="plus"?[["Baseline lab panel","Lipids, HbA1c, liver, kidney","Done Jul 2026"],["12-month repeat panel","Same tests, to track change","Due Jul 2027"],["hs-CRP and thyroid (TSH)","Inflammation and hormone check","Included"],["15% off further lab tests","Partner laboratory","Active"]]
+    :[["Upgrade to Plus","Adds lab panels and 15% lab discount","$45 more"]];
+  $("benefits").innerHTML=[...base,...extra].map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
+  if(rawKey)fingerprint(rawKey).then(f=>$("fp").textContent="key "+f);
+}
+function renderQR(){
+  const el=$("qr");if(!el)return;el.innerHTML="";if(!qrPayload)return;
+  if(window.QRCode){try{new QRCode(el,{text:qrPayload,width:190,height:190,colorDark:"#14211b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L})}catch(e){el.textContent="QR too large"}}
+  else el.textContent="Encrypted QR ("+qrPayload.length+" characters)";
+  $("payloadTxt").textContent=qrPayload;
+}
+
+/* ---------- setup ---------- */
+function setAge(){const v=$("sDob").value;$("sAge").value=v?ageOf(new Date(v+"T00:00:00"))+" years":""}
+$("sDob").oninput=setAge;
+$("sWa").onchange=()=>$("sWaRow").hidden=!$("sWa").checked;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function step(k,state){const li=document.querySelector(`#saveSteps [data-k="${k}"]`);li.className=state}
+$("setupForm").onsubmit=async e=>{
+  e.preventDefault();const m=$("setupMsg");m.textContent="";
+  const code=$("sCode").value.trim().toUpperCase(),name=$("sName").value.trim(),dob=$("sDob").value,pin=$("sPin").value;
+  if(!/^KYN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){m.textContent="Check the activation code. It looks like KYN-XXXX-XXXX-XXXX.";return}
+  if(!codeOK(code)){m.textContent="One character in the code looks mistyped. Our codes never use 0, O, 1, I or L. Please check it and try again.";return}
+  if(!name||!dob){m.textContent="Enter your name and date of birth.";return}
+  if(!/^\d{6}$/.test(pin)){m.textContent="Your PIN must be 6 digits.";return}
+  if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
+  $("saveBtn").disabled=true;$("saveSteps").hidden=false;
+  const act="2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
+  S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[]};
+  step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
+  step("pin","done");step("enc","run");await persist();await wait(250);step("enc","done");
+  step("qr","done");step("rec","run");const rc=await newRecovery();await persist();step("rec","done");
+  step("wipe","run");["sPin","sPin2"].forEach(i=>$(i).value="");await wait(200);step("wipe","done");
+  $("saveBtn").disabled=false;sel="bp";render();showRecovery(rc);
+};
+
+/* ---------- code check character (matches the KYN registry) ---------- */
+const AL="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+function codeOK(code){const s=code.replace(/^KYN-/,"").replace(/-/g,"");if(s.length!==12||![...s].every(c=>AL.includes(c)))return false;let t=0;for(let i=0;i<11;i++)t+=(i+1)*AL.indexOf(s[i]);return AL[t%31]===s[11]}
+
+/* ---------- move to a new phone (portable, still encrypted) ---------- */
+$("moveBtn").onclick=()=>{const v=ls.get("kyn-vault");if(!v)return;$("moveTxt").textContent="KYN-MOVE1."+b64u.to(enc.encode(v));$("moveBox").hidden=false};
+$("moveCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("moveTxt").textContent);$("moveCopy").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("moveTxt"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("moveCopy").textContent="Text selected: copy it"}};
+$("moveForm").onsubmit=async e=>{e.preventDefault();const m=$("mvMsg");const t=$("mvText").value.trim().replace(/\s+/g,"");
+  let v;try{if(!t.startsWith("KYN-MOVE1."))throw 0;v=dec.decode(b64u.from(t.slice(10)));const o=JSON.parse(v);if(!o.wk||!o.ct)throw 0}catch(err){m.textContent="That doesn't look like a KYN passport backup. Copy it again from your old phone.";return}
+  const prev=ls.get("kyn-vault");ls.set("kyn-vault",v);m.textContent="Checking…";
+  try{await unlock($("mvPin").value);$("mvPin").value="";$("mvText").value="";m.textContent="";await persist();render();show("home")}
+  catch(err){if(prev)ls.set("kyn-vault",prev);else ls.del("kyn-vault");m.textContent="Wrong PIN for this backup. Use the PIN from your old phone."}};
+
+/* ---------- recovery code screens ---------- */
+function showRecovery(code){$("recCode").textContent=code;$("recOk").checked=false;$("recGo").disabled=true;show("recovery")}
+$("recOk").onchange=()=>$("recGo").disabled=!$("recOk").checked;
+$("recGo").onclick=()=>{$("recCode").textContent="";show("home")};
+$("newRecBtn").onclick=async()=>{if(!rawKey)return;const rc=await newRecovery();await persist();showRecovery(rc)};
+$("forgotBtn").onclick=()=>{$("recForm").hidden=false;$("forgotBtn").hidden=true;$("rcMsg").textContent=""};
+$("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$("rcPin").value;
+  if(recNorm($("rcCode").value).length!==16){m.textContent="Your recovery code has 16 letters and numbers.";return}
+  if(!/^\d{6}$/.test(p)){m.textContent="Your new PIN must be 6 digits.";return}
+  if(p!==$("rcPin2").value){m.textContent="The two PINs don't match.";return}
+  m.textContent="Checking…";
+  try{await recoverWith($("rcCode").value,p);["rcCode","rcPin","rcPin2"].forEach(i=>$(i).value="");$("recForm").hidden=true;$("forgotBtn").hidden=false;m.textContent="";render();show("home")}
+  catch(err){m.textContent=err.message==="none"?"This passport was made before recovery codes. Please contact 230-6120.":"That recovery code doesn't match this passport. Check it and try again."}};
+
+/* ---------- unlock / lock / wipe ---------- */
+$("unlockForm").onsubmit=async e=>{e.preventDefault();const m=$("unlockMsg");m.textContent="Checking…";
+  try{await unlock($("uPin").value);$("uPin").value="";m.textContent="";await buildQR();render();show("home")}
+  catch(err){m.textContent="Wrong PIN. Try again."}};
+$("lockBtn").onclick=()=>{$("moveBox").hidden=true;lock()};
+$("wipeBtn").onclick=()=>$("wipeConfirm").hidden=false;
+$("wipeNo").onclick=()=>$("wipeConfirm").hidden=true;
+$("wipeYes").onclick=()=>{ls.del("kyn-vault");$("wipeConfirm").hidden=true;S=null;dataKey=null;rawKey=null;qrPayload="";
+  ["sPin","sPin2"].forEach(i=>$(i).value="246810");$("saveSteps").hidden=true;show("setup")};
+
+/* ---------- tabs, tiles ---------- */
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+$("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t){sel=t.dataset.m;render()}};
+$("homeNurse").onclick=()=>show("doris");
+
+/* ---------- add reading ---------- */
+const setLabels=()=>{const M=MEAS[$("fMeasure").value];$("lblA").firstChild.textContent=M.two?M.a:`Value (${M.unit})`;$("lblB").classList.toggle("hidden",!M.two)};
+$("fMeasure").onchange=setLabels;$("fDate").value="2026-11-26";
+$("addForm").onsubmit=async e=>{e.preventDefault();const m=$("fMeasure").value,M=MEAS[m];
+  const a=parseFloat($("fA").value),b=parseFloat($("fB").value);
+  if(isNaN(a)||(M.two&&isNaN(b))){$("addMsg").textContent="Enter a number for each value.";return}
+  const r={m,a,d:$("fDate").value||"2026-11-26",src:$("fSrc").value,note:$("fNote").value.trim()};if(M.two)r.b=b;
+  S.data.push(r);sel=m;await persist();render();$("addMsg").textContent=`Saved and encrypted. ${M.name} ${valTxt(r)} is ${LABEL[classify(r)].toLowerCase()}.`};
+$("demoCrit").onclick=async()=>{S.data.push({m:"bp",a:186,b:122,d:"2026-11-26",src:"Self",note:"Headache this morning"});sel="bp";await persist();render();show("home")};
+$("demoReset").onclick=async()=>{S.data=SAMPLE();sel="bp";await persist();render();$("addMsg").textContent="Sample readings restored and re-encrypted."};
+
+/* ---------- tier, renewal ---------- */
+document.querySelector(".seg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;S.tier=b.dataset.tier;await persist();renderPass()};
+const usedCodes=new Set();
+$("renewBtn").onclick=async()=>{const c=$("rCode").value.trim().toUpperCase();
+  if(!/^KYN-R-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$("renewMsg").textContent="That code doesn't look right. Renewal codes look like KYN-R-7F3K-92QX.";return}
+  if(usedCodes.has(c)){$("renewMsg").textContent="This code has already been used and can't be applied again.";return}
+  usedCodes.add(c);S.pass.exp=addMonths(new Date(S.pass.exp+"T00:00:00"),24).toISOString().slice(0,10);await persist();
+  $("renewMsg").textContent=`Renewed. Your passport now runs to ${fmt(new Date(S.pass.exp+"T00:00:00"))}.`;renderPass()};
+
+/* ---------- clinic scan & bluetooth (simulated) ---------- */
+$("scanBtn").onclick=()=>{$("btBox").hidden=true;$("emBox").hidden=true;$("scanBox").hidden=false;$("scanOut").innerHTML="";$("payloadTxt").textContent=qrPayload};
+$("scanForm").onsubmit=async e=>{e.preventDefault();const out=$("scanOut");out.innerHTML=`<p class="note">Decrypting…</p>`;
+  try{const p=await openPayload(qrPayload,$("scanPin").value);$("scanPin").value="";
+    const SC={n:"normal",b:"borderline",h:"high",c:"critical"};
+    const rows=Object.entries(p.r).map(([m,[v,s,d]])=>`<li><span class="d">${d.slice(5)}</span><span class="n">${MEAS[m].name}</span><span class="v">${v} <span class="chip ${SC[s]}">${LABEL[SC[s]]}</span></span></li>`).join("");
+    out.innerHTML=`<p class="msg" style="color:var(--ok)">Decrypted for this visit only.</p><dl class="kv"><dt>Name</dt><dd class="pv">${esc(p.n)}</dd><dt>Sex</dt><dd class="pv">${p.s==="F"?"Female":"Male"}</dd><dt>Date of birth</dt><dd class="pv">${fmt(new Date(p.d+"T00:00:00"))}</dd><dt>Age</dt><dd class="pv">${ageOf(new Date(p.d+"T00:00:00"))} years</dd><dt>Code</dt><dd>${esc(p.c)}</dd><dt>Valid to</dt><dd>${esc(p.e)}</dd></dl><ul class="log">${rows}</ul><p class="note">The scanner clears this view when the visit ends. Nothing is saved on the clinic's system.</p>`}
+  catch(err){out.innerHTML=`<p class="msg" style="color:var(--crit)">Wrong PIN. The passport stays encrypted.</p>`}};
+$("btBtn").onclick=async()=>{$("scanBox").hidden=true;$("emBox").hidden=true;const bx=$("btBox");bx.hidden=false;
+  const pair=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));
+  bx.innerHTML=`<b>Bluetooth share (simulated)</b><ul class="steps"><li class="done">Nearby device found: KYN Pharmacy, Counter 1</li><li class="done">Both screens show pairing number <b style="font-family:var(--mono)">${pair}</b>. Member confirms it matches.</li><li class="done">New one-time session key agreed (ECDH P-256 to AES-256)</li><li class="done">Full encrypted history sent (${S.data.length} readings). Session key discarded.</li></ul><p class="note">The real app uses Bluetooth Low Energy. This test build shows the step as a simulation.</p>`};
+
+/* ---------- Health Trustees (up to two, WhatsApp, revocable) ---------- */
+const PICKS=[
+  ["red","Urgent RED alerts","Told at once if a reading or check is dangerous"],
+  ["orange","ORANGE alerts","Told when you should see a doctor within 24 hours"],
+  ["latest","My latest readings","Blood pressure, sugar, pulse, cholesterol, oxygen"],
+  ["checks","My Nurse Assistant results","Colour and reasons from my last check"],
+  ["ident","My name, date of birth and age","Helps a clinic if they call for me"],
+  ["conds","My long-term conditions","e.g. diabetes, high blood pressure"]
+];
+const DEF_PICKS={red:true,orange:true,latest:false,checks:false,ident:false,conds:false};
+$("trPicks").insertAdjacentHTML("beforeend",PICKS.map(([k,t,h])=>`<label class="toggle"><input type="checkbox" data-k="${k}" ${DEF_PICKS[k]?"checked":""}><span>${t}<br><span class="note">${h}</span></span></label>`).join(""));
+function normWa(v){let d=String(v).replace(/[^\d]/g,"");if(d.length===7)d="1246"+d;else if(d.length===10&&d.startsWith("246"))d="1"+d;return d.length>=10&&d.length<=15?d:""}
+const prettyWa=d=>d.length===11&&d[0]==="1"?`+1 ${d.slice(1,4)} ${d.slice(4,7)} ${d.slice(7)}`:"+"+d;
+const waLink=(d,text)=>`https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+const COND_NAMES={diabetes:"Diabetes",htn:"High blood pressure",heart:"Heart disease",lung:"Asthma / lung disease",kidney:"Kidney disease",sickle:"Sickle cell",immuno:"Weak immune system"};
+function trusteeMessage(tr){
+  const first=S.member.name.split(" ")[0];const {worst}=worstNow();const L=[];
+  L.push(`KYN Health Passport update from ${S.member.name}`,`You are ${first}'s Health Trustee.`,"");
+  if(tr.share.ident){const dob=new Date(S.member.dob+"T00:00:00");L.push(`${S.member.name}, ${S.member.sex}, born ${fmt(dob)} (${ageOf(dob)} years)`,"")}
+  if(tr.share.red||tr.share.orange){
+    if(worst==="critical"&&tr.share.red)L.push("ALERT: RED. Urgent. Please check on them now. If needed, call 511.");
+    else if(worst==="high"&&tr.share.orange)L.push("ALERT: ORANGE. They should see a doctor within 24 hours.");
+    else L.push("No alerts right now.");L.push("")}
+  if(tr.share.latest){L.push("Latest readings:");Object.keys(MEAS).forEach(m=>{const r=latestOf(m);if(r)L.push(`- ${MEAS[m].name}: ${valTxt(r)} ${MEAS[m].unit} (${LABEL[classify(r)]}, ${fmt(new Date(r.d+"T12:00:00"))})`)});L.push("")}
+  if(tr.share.checks){const c=(S.checks||[])[0];L.push(c?`Last Nurse Assistant check: ${c.tier} on ${fmt(new Date(c.when))}. ${c.why.slice(0,2).join("; ")}.`:"No Nurse Assistant checks yet.");L.push("")}
+  if(tr.share.conds){const cs=(S.conds||[]).map(c=>COND_NAMES[c]).filter(Boolean);L.push("Long-term conditions: "+(cs.length?cs.join(", "):"none recorded"),"")}
+  L.push("Emergency? Call 511.",`${first} chose what you see and can change or revoke this at any time.`);
+  return L.join("\n");
+}
+function inviteMessage(tr){const first=S.member.name.split(" ")[0];
+  const what=PICKS.filter(([k])=>tr.share[k]).map(([,t])=>t.replace(/^My /,"").toLowerCase());
+  return `Hello ${tr.name}, this is ${S.member.name}. I have named you as one of my Health Trustees in my KYN Health Passport.\n\nYou will receive: ${what.join("; ")}.\n\nYou don't need the app. If you'd rather not do this, just tell me. ${first} can revoke this at any time.`}
+function revokeMessage(tr){return `Hello ${tr.name}, I have removed you as a Health Trustee in my KYN Health Passport, so you won't get my KYN updates any more. Thank you for looking out for me. ${S.member.name}`}
+let revoking=null,justAdded=null,justRevoked=null;
+function renderTrustees(){
+  if(!S)return;const list=S.trustees||[];
+  let h=list.map((tr,i)=>{const ini=tr.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+    return `<div class="tr" data-id="${tr.id}">
+      <div class="tr-head"><div class="tr-av" aria-hidden="true">${esc(ini)}</div><div><b>${esc(tr.name)}${tr.rel?" ("+esc(tr.rel)+")":""}</b><small>${prettyWa(tr.wa)} · since ${fmt(new Date(tr.since+"T12:00:00"))}</small></div><span class="tr-slot">Trustee ${i+1}</span></div>
+      <fieldset class="picks"><legend>${esc(tr.name.split(" ")[0])} receives</legend>${PICKS.map(([k,t])=>`<label class="toggle"><input type="checkbox" data-tr="${tr.id}" data-k="${k}" ${tr.share[k]?"checked":""}> ${t}</label>`).join("")}</fieldset>
+      ${justAdded===tr.id?`<p class="msg" style="color:var(--wa)">Added. Let ${esc(tr.name.split(" ")[0])} know what to expect:</p><a class="btn wa" href="${waLink(tr.wa,inviteMessage(tr))}" target="_blank" rel="noopener">Send invite on WhatsApp</a>`:""}
+      <div class="row">
+        <a class="btn wa" href="${waLink(tr.wa,trusteeMessage(tr))}" target="_blank" rel="noopener" data-send="${tr.id}">Send update on WhatsApp</a>
+        <button class="btn ghost" type="button" data-revoke="${tr.id}">Revoke</button>
+      </div>
+      <details><summary style="cursor:pointer;font-size:.78rem;font-weight:700">Preview the message</summary><div class="payload" style="max-height:200px;color:var(--ink);font-family:var(--body);font-size:.8rem">${esc(trusteeMessage(tr))}</div></details>
+      ${revoking===tr.id?`<div class="confirm" style="background:var(--crit-bg);border-radius:10px;padding:10px"><span>Revoke ${esc(tr.name)}? They stop receiving anything from your passport straight away. Messages already sent stay on their phone.</span><button class="btn ghost" type="button" data-revyes="${tr.id}">Yes, revoke</button><button class="btn alt" type="button" data-revno="1">Keep</button></div>`:""}
+    </div>`}).join("");
+  if(justRevoked)h+=`<div class="empty" style="text-align:left;color:var(--ink)"><b>${esc(justRevoked.name)} has been revoked.</b> Nothing more will be sent to them.<br><a class="btn alt" style="margin-top:8px" href="${waLink(justRevoked.wa,revokeMessage(justRevoked))}" target="_blank" rel="noopener">Let them know on WhatsApp (optional)</a></div>`;
+  if(!list.length&&!justRevoked)h+=`<div class="empty">No Health Trustees yet. You can add up to two.</div>`;
+  $("trList").innerHTML=h;
+  $("trForm").hidden=list.length>=2;
+  if(list.length>=2)$("trMsg").textContent="You have two Health Trustees, the most allowed. Revoke one to add someone else.";
+  $("trSave").textContent=list.length?"Add second Health Trustee":"Add Health Trustee";
+  $("trLog").innerHTML=(S.trLog||[]).map(l=>`<li>${fmt(new Date(l.when))}: ${esc(l.action)} ${esc(l.name)} (${prettyWa(l.wa)})</li>`).join("")||"<li>Nothing yet.</li>";
+}
+$("trForm").onsubmit=async e=>{e.preventDefault();const m=$("trMsg");
+  const name=$("trName").value.trim(),wa=normWa($("trWa").value);
+  if((S.trustees||[]).length>=2){m.textContent="You can have up to two Health Trustees.";return}
+  if(!name){m.textContent="Enter the trustee's name.";return}
+  if(!wa){m.textContent="Enter a WhatsApp number with country code, e.g. +1 246 555 0123.";return}
+  if((S.trustees||[]).some(t=>t.wa===wa)){m.textContent="That number is already one of your trustees.";return}
+  const share={};$("trPicks").querySelectorAll("input").forEach(i=>share[i.dataset.k]=i.checked);
+  if(!Object.values(share).some(Boolean)){m.textContent="Tick at least one thing for them to receive.";return}
+  const tr={id:"t"+Date.now().toString(36),name,rel:$("trRel").value.trim(),wa,share,since:TODAY.toISOString().slice(0,10)};
+  S.trustees.push(tr);S.trLog.unshift({when:new Date().toISOString(),action:"Added",name,wa});
+  ["trName","trRel","trWa"].forEach(i=>$(i).value="");justAdded=tr.id;justRevoked=null;revoking=null;
+  await persist();render();m.textContent=`${name} is now Health Trustee ${S.trustees.length}. Saved and encrypted.`};
+$("trList").addEventListener("change",async e=>{const i=e.target.closest("input[data-tr]");if(!i)return;
+  const tr=S.trustees.find(t=>t.id===i.dataset.tr);tr.share[i.dataset.k]=i.checked;
+  if(!Object.values(tr.share).some(Boolean)){tr.share[i.dataset.k]=true;i.checked=true;$("trMsg").textContent="Each trustee needs at least one item. To stop everything, revoke them.";return}
+  await persist();render();$("trMsg").textContent=`Updated what ${tr.name} receives. Saved and encrypted.`});
+$("trList").addEventListener("click",async e=>{
+  const r=e.target.closest("[data-revoke]"),y=e.target.closest("[data-revyes]"),n=e.target.closest("[data-revno]"),s=e.target.closest("[data-send]");
+  if(r){revoking=r.dataset.revoke;justAdded=null;renderTrustees()}
+  if(n){revoking=null;renderTrustees()}
+  if(y){const tr=S.trustees.find(t=>t.id===y.dataset.revyes);S.trustees=S.trustees.filter(t=>t.id!==tr.id);
+    S.trLog.unshift({when:new Date().toISOString(),action:"Revoked",name:tr.name,wa:tr.wa});revoking=null;justAdded=null;justRevoked={name:tr.name,wa:tr.wa};
+    await persist();render();$("trMsg").textContent=`${tr.name} revoked. Saved and encrypted.`}
+  if(s){const tr=S.trustees.find(t=>t.id===s.dataset.send);S.trLog.unshift({when:new Date().toISOString(),action:"Update sent to",name:tr.name,wa:tr.wa});persist().then(()=>{$("trLog").innerHTML=S.trLog.map(l=>`<li>${fmt(new Date(l.when))}: ${esc(l.action)} ${esc(l.name)} (${prettyWa(l.wa)})</li>`).join("")})}
+});
+
+/* ---------- encrypted email share ---------- */
+$("emBtn").onclick=()=>{$("scanBox").hidden=true;$("btBox").hidden=true;$("emBox").hidden=false;$("emOut").innerHTML=""};
+async function sealShare(obj,code){const salt=rnd(16);const k=await kekFromPin(code,salt);const b=await gcmEnc(k,enc.encode(JSON.stringify(obj)));
+  return "KYN-SHARE1."+b64u.to(cat(salt,b.iv,b.ct))}
+async function openShare(txt,code){const raw=b64u.from(txt.trim().replace(/^KYN-SHARE1\./,""));const salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
+  const k=await kekFromPin(code,salt);return JSON.parse(dec.decode(await gcmDec(k,iv,ct)))}
+window.__share={sealShare,openShare};
+$("emGo").onclick=async()=>{const to=$("emTo").value.trim(),out=$("emOut");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){out.innerHTML=`<p class="msg" style="color:var(--crit)">Enter a valid email address.</p>`;return}
+  const pick={id:$("emId").checked,latest:$("emLatest").checked,hist:$("emHist").checked,checks:$("emChecks").checked};
+  if(!Object.values(pick).some(Boolean)){out.innerHTML=`<p class="msg" style="color:var(--crit)">Choose at least one thing to share.</p>`;return}
+  const obj={from:"KYN Health Passport",sent:new Date().toISOString(),code:S.pass.code};
+  if(pick.id)obj.member={name:S.member.name,sex:S.member.sex,dob:S.member.dob,age:ageOf(new Date(S.member.dob+"T00:00:00"))};
+  if(pick.latest){obj.latest={};Object.keys(MEAS).forEach(m=>{const r=latestOf(m);if(r)obj.latest[MEAS[m].name]=`${valTxt(r)} ${MEAS[m].unit} (${LABEL[classify(r)]}, ${r.d})`})}
+  if(pick.hist)obj.history=S.data.map(r=>({measure:MEAS[r.m].name,value:valTxt(r),unit:MEAS[r.m].unit,date:r.d,source:r.src}));
+  if(pick.checks)obj.nurseAssistant=(S.checks||[]).map(c=>({when:c.when,result:c.tier,why:c.why}));
+  const code=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));
+  const sealed=await sealShare(obj,code);
+  S.shares=S.shares||[];S.shares.unshift({to,when:new Date().toISOString(),what:Object.keys(pick).filter(k=>pick[k])});await persist();
+  const body=`A KYN Health Passport holder has shared part of their passport with you.\n\nIt is encrypted. Open it in the KYN app with the 6-digit code they give you separately.\n\n${sealed}`;
+  out.innerHTML=`<div class="secure" style="flex-direction:column;align-items:flex-start;gap:4px">One-time code: <span style="font-family:var(--mono);font-size:1.6rem;letter-spacing:.2em;color:var(--ink)">${code}</span><span style="font-weight:400;color:var(--ink)">Give this code to ${esc(to)} by phone or text. Never put it in the same email.</span></div>
+    <div class="payload" style="max-height:120px">${esc(body)}</div>
+    <div class="row"><button class="btn" type="button" id="emCopy">Copy email text</button><a class="btn alt" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("KYN Health Passport shared with you")}&body=${encodeURIComponent(body)}">Open in email app</a></div>
+    <p class="note">If your email app doesn't open, copy the text and paste it into a new email.</p>
+    <details style="font-size:.84rem"><summary style="cursor:pointer;font-weight:700">Test: open it as the recipient</summary>
+      <label>One-time code<input id="emTest" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      <button class="btn alt" type="button" id="emOpen" style="margin-top:6px">Open shared passport</button><div id="emOpened"></div></details>`;
+  $("emCopy").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("emCopy").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents(out.querySelector(".payload"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("emCopy").textContent="Text selected: copy it"}};
+  $("emOpen").onclick=async()=>{try{const o=await openShare(sealed,$("emTest").value);
+      $("emOpened").innerHTML=`<p class="msg" style="color:var(--ok)">Opened.</p><div class="payload" style="max-height:160px;color:var(--ink)">${esc(JSON.stringify(o,null,1))}</div>`}
+    catch(err){$("emOpened").innerHTML=`<p class="msg" style="color:var(--crit)">Wrong code. It stays encrypted.</p>`}}};
+
+/* ---------- Nurse Assistant (Nurse Doris triage engine) ---------- */
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc2=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){return k==="history"&&S?(S.checks||[]):d}};
+const FLAGS=[
+ ["chest","Chest pain, pressure or tightness (especially spreading to arm, jaw or back, or with sweating)"],
+ ["stroke","Face drooping, sudden weakness or numbness on one side, slurred or confused speech"],
+ ["breath","Severe difficulty breathing, can't speak in full sentences, blue or grey lips"],
+ ["conscious","Fainted, very hard to wake, new confusion, or a seizure"],
+ ["bleed","Heavy bleeding that won't stop, or vomiting or coughing up blood"],
+ ["allergy","Swelling of lips, tongue or throat, or trouble swallowing after food, a sting or medicine"],
+ ["headache","Sudden, severe 'worst ever' headache, or sudden loss of vision"],
+ ["meningitis","Fever with a stiff neck, or a rash that doesn't fade when a glass is pressed on it"],
+ ["sepsis","Feel extremely unwell: cold or blotchy skin, very fast breathing, not passing urine"],
+ ["abdo","Sudden, severe stomach pain, or a hard, rigid stomach"],
+ ["overdose","Took too much medicine, or swallowed something poisonous"],
+ ["pregnancy","Pregnant with heavy bleeding, severe pain, a fit, or reduced baby movements"],
+ ["selfharm","Thoughts of ending your life or seriously harming yourself or someone else"],
+ ["injury","Serious injury: head injury with blackout, major burn, or can't move a limb"]
+];
+const PAIN=["Head","Neck / jaw","Chest","Left arm","Right arm","Shoulder","Upper back","Lower back","Stomach (upper)","Stomach (lower)","Hip / groin","Leg / calf","Foot","Joints"];
+const SYMS=[["fever","Fever / chills"],["cough","Cough"],["throat","Sore throat"],["runny","Runny / blocked nose"],["sob","Short of breath on effort"],["palp","Racing or pounding heartbeat"],["dizzy","Dizziness"],["vomit","Vomiting"],["diarr","Diarrhoea"],["urine","Burning when passing urine"],["rash","New rash"],["wound","Wound red, hot or with pus"],["legswell","One leg swollen"],["tingle","Numbness / tingling"],["tired","Unusual tiredness"],["thirst","Very thirsty / passing lots of urine"],["yellow","Yellow skin or eyes"],["twitch","Twitching / pulsing in a muscle"]];
+const CONDS=[["diabetes","Diabetes"],["htn","High blood pressure"],["heart","Heart disease"],["lung","Asthma / lung disease"],["kidney","Kidney disease"],["sickle","Sickle cell"],["immuno","Weak immune system / chemo / steroids"]];
+const RED_WORDS=[["chest pain","chest pain"],["can't breathe","can't breathe"],["cant breathe","can't breathe"],["unconscious","unconscious"],["seizure","seizure"],["stroke","stroke"],["suicid","thoughts of suicide"],["kill myself","thoughts of suicide"],["overdose","overdose"],["coughing up blood","coughing up blood"],["vomiting blood","vomiting blood"],["slurred","slurred speech"],["face droop","face drooping"],["worst headache","worst-ever headache"]];
+
+const RANK={BLUE:1,ORANGE:2,RED:3};
+function runTriage(d){
+  let tier="BLUE"; const why=[]; const tips=[];
+  const up=(t,r)=>{if(RANK[t]>RANK[tier])tier=t; why.push({t,r})};
+  const has=s=>d.syms.includes(s), cond=c=>d.conds.includes(c), pain=p=>d.pain.includes(p);
+  d.flags.forEach(f=>{const x=FLAGS.find(z=>z[0]===f);up("RED",x[1])});
+  const tl=d.text.toLowerCase(); RED_WORDS.forEach(([w,l])=>{if(tl.includes(w))up("RED",`You mentioned "${l}"`)});
+  if(d.flags.includes("selfharm")||/suicid|kill myself/.test(tl))tips.push("You don't have to face this alone. Call 511 now, or go to the Queen Elizabeth Hospital A&E. Stay with someone you trust.");
+  if(d.pulse!=null){if(d.pulse<40||d.pulse>130)up("RED",`Pulse ${d.pulse}/min is dangerously ${d.pulse<40?"low":"high"}`);else if(d.pulse<50||d.pulse>100)up("ORANGE",`Pulse ${d.pulse}/min is outside the usual resting range (50–100)`)}
+  if(d.spo2!=null){if(d.spo2<92)up("RED",`Oxygen level ${d.spo2}% is low`);else if(d.spo2<95)up("ORANGE",`Oxygen level ${d.spo2}% is lower than normal`)}
+  if(d.sys!=null||d.dia!=null){const s=d.sys||0,di=d.dia||0;
+    if(s>=180||di>=120){up("RED",`Blood pressure ${s}/${di} is in the crisis range`);tips.push("Sit quietly for 5 minutes and re-measure. If it is still 180/120 or higher, or you have any chest pain, headache, vision change, weakness or confusion, call 511.")}
+    else if(s>=160||di>=100)up("ORANGE",`Blood pressure ${s}/${di} is high`);
+    else if(s>=130||di>=80){up("BLUE",`Blood pressure ${s}/${di} is raised`);tips.push("Re-check your blood pressure at rest over the next few days and share readings with your doctor.")}
+    if(s&&s<80)up("RED",`Blood pressure ${s}/${di} is very low`);
+    else if(s&&s<90)up(has("dizzy")?"RED":"ORANGE",`Blood pressure ${s}/${di} is low${has("dizzy")?" and you feel dizzy":""}`)}
+  if(d.temp!=null){const t=+d.temp.toFixed(1);
+    if(t>=40)up("RED",`Temperature ${t}°C is very high`);
+    else if(t<35)up("RED",`Temperature ${t}°C is too low`);
+    else if(t>=39)up("ORANGE",`Temperature ${t}°C is a high fever`);
+    else if(t>=38){if(cond("sickle")&&t>=38.5)up("RED",`Fever of ${t}°C with sickle cell needs same-day hospital assessment`);
+      else if(cond("immuno")||d.preg||(d.age&&d.age>=65))up("ORANGE",`Fever of ${t}°C with a higher-risk health profile`);
+      else up("BLUE",`Mild fever (${t}°C)`)}
+    else if(t<36)up("ORANGE",`Temperature ${t}°C is lower than normal`)}
+  if((has("fever")||(d.temp!=null&&d.temp>=38))&&d.dur>=4)up("ORANGE","Fever lasting more than 3 days");
+  if(d.sugar!=null){const g=d.sugar,lbl=$("#sugarU").value==="mg"?Math.round(g*18)+" mg/dL":g.toFixed(1)+" mmol/L";
+    if(g<3.0){up("RED",`Blood sugar ${lbl} is dangerously low`);tips.push("Take 15–20 g of fast sugar now (half a glass of juice or regular soft drink, or 4 glucose tablets). If you can't swallow safely or are drowsy, someone should call 511.")}
+    else if(g<4.0){up("ORANGE",`Blood sugar ${lbl} is low`);tips.push("Take 15 g of fast sugar now and re-check in 15 minutes. If it's still under 4.0 mmol/L (72 mg/dL) after two tries, or you feel confused, call 511.")}
+    else if(g>=22.2)up("RED",`Blood sugar ${lbl} is very high`);
+    else if(g>=13.9){up(has("vomit")?"RED":"ORANGE",`Blood sugar ${lbl} is high${has("vomit")?" with vomiting":""}`);tips.push("Drink water, take your diabetes medicine as prescribed, and re-check in 2–4 hours.")}
+    else if(g>=10){up("BLUE",`Blood sugar ${lbl} is above target`)}}
+  if(d.pain.length){
+    if(pain("Chest"))up("RED","Chest pain");
+    if((pain("Stomach (upper)")||pain("Stomach (lower)"))&&(d.painSev>=8||(d.painSev>=7&&d.painOnset==="sudden")))up("RED","Sudden or severe stomach pain");
+    if(pain("Head")&&d.painOnset==="sudden"&&d.painSev>=8)up("RED","Sudden, severe headache");
+    if(d.painSev>=7)up("ORANGE",`Severe pain (${d.painSev}/10)`);
+    const armish=pain("Left arm")||pain("Shoulder")||pain("Neck / jaw");
+    const cardioRisk=cond("heart")||cond("diabetes")||cond("htn")||(d.age&&d.age>=40);
+    if(armish&&d.painExert==="yes"&&cardioRisk)up("ORANGE","Arm, shoulder or jaw pain that's worse with activity, plus heart risk factors");
+    if(pain("Leg / calf")&&has("legswell"))up("ORANGE","Calf pain with one leg swollen (possible clot)");
+    if(cond("sickle")&&d.painSev>=7)up("RED","Severe pain with sickle cell (possible crisis)");
+  }
+  if((has("vomit")||has("diarr"))&&d.dur>=1)up("ORANGE","Vomiting or diarrhoea for more than a day");
+  if(has("vomit")&&cond("diabetes"))up("ORANGE","Vomiting with diabetes");
+  if(has("urine")&&(has("fever")||pain("Lower back")))up("ORANGE","Burning urine with fever or back pain");
+  else if(has("urine"))up("BLUE","Burning when passing urine. See a doctor if it isn't better in 2 days");
+  if(has("wound"))up("ORANGE","Wound that may be infected");
+  if(has("legswell"))up("ORANGE","One leg swollen");
+  if(has("palp"))up("ORANGE","Racing or pounding heartbeat");
+  if(has("sob"))up("ORANGE","Shortness of breath");
+  if(has("rash")&&(has("fever")||(d.temp&&d.temp>=38)))up("ORANGE","Rash with fever");
+  if(has("yellow"))up("ORANGE","Yellow skin or eyes");
+  if(has("thirst")&&!cond("diabetes"))up("ORANGE","Very thirsty and passing lots of urine (check for diabetes)");
+  if(has("tingle")&&cond("diabetes"))up("ORANGE","Numbness or tingling with diabetes");
+  if(has("twitch"))tips.push("Muscle twitching or pulsing is often linked to tiredness, stress, caffeine or how you sleep. If it keeps happening, mention it to your doctor.");
+  if(d.preg&&(d.syms.length||d.pain.length))up("ORANGE","Symptoms during pregnancy");
+  if(d.dur>=15&&(d.syms.length||d.pain.length||d.text))up("ORANGE","Symptoms lasting more than 2 weeks");
+  if(d.trend==="worse"&&tier==="BLUE"&&(d.syms.length||d.pain.length||d.text))up("ORANGE","Symptoms are getting worse");
+  if(d.worried)up("ORANGE","You are very worried or feel this is severe. Your judgement matters");
+  const anySym=d.syms.length||d.pain.length||d.text;
+  if(tier==="BLUE"&&anySym&&((d.age&&d.age>=65)||cond("immuno")||cond("kidney")||cond("heart")))up("ORANGE","Higher-risk health profile (age or long-term condition)");
+  if(d.age!=null&&d.age<18&&tier==="BLUE"&&anySym)up("ORANGE","The Nurse Assistant is designed for adults. A child should be checked by a doctor");
+  if(tier==="BLUE"&&anySym){const cutoff=Date.now()-14*864e5;const recent=store.get("history",[]).filter(h=>new Date(h.when).getTime()>cutoff&&h.tier==="BLUE"&&h.hadSym);
+    if(recent.length>=2)up("ORANGE",`Symptoms keep coming back (${recent.length+1} times in 14 days)`)}
+  if(!why.length)why.push({t:"BLUE",r:"No warning signs found in what you entered"});
+  return {tier,why,tips,data:d};
+}
+
+const NT={
+ RED:{label:"RED: Urgent",title:"Get urgent medical help now",
+   todo:["Call 511 for an ambulance now, or have someone take you to the Queen Elizabeth Hospital A&E or the nearest emergency department.","Do not drive yourself.","Bring your medicines and this summary."]},
+ ORANGE:{label:"ORANGE: Within 24 hours",title:"See a doctor within 24 hours",
+   todo:["Contact your doctor, a polyclinic or an urgent care centre today or tomorrow.","Keep checking your readings.","If you get worse or any emergency signs appear, treat it as RED and call 511."]},
+ BLUE:{label:"BLUE: Monitor",title:"Look after yourself and monitor",
+   todo:["Rest, drink plenty of water and take your usual medicines as prescribed.","Save this check so the Nurse Assistant can spot repeat symptoms.","Check again if symptoms come back, last more than 3–5 days, or get worse.","See a doctor sooner if you're worried."]}
+};
+
+$("#ndFlags").innerHTML=FLAGS.map(([id,t])=>`<label class="nd-flag" data-f="${id}"><input type="checkbox" value="${id}"><span>${t}</span></label>`).join("");
+$("#ndFlags").addEventListener("change",e=>{$$("#ndFlags .nd-flag").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));if(e.target.checked)show1(runTriage(collect()))});
+function chips(el,items){el.innerHTML=items.map(it=>{const [id,t]=Array.isArray(it)?it:[it,it];return `<button type="button" class="nd-chip" aria-pressed="false" data-id="${esc2(id)}">${esc2(t)}</button>`}).join("");
+  el.addEventListener("click",e=>{const c=e.target.closest(".nd-chip");if(!c)return;c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")==="true"?"false":"true");el.dispatchEvent(new Event("chipchange"))})}
+const picked=sel=>$$(sel+" .nd-chip[aria-pressed=true]").map(c=>c.dataset.id);
+chips($("#ndPain"),PAIN);chips($("#ndSyms"),SYMS);chips($("#ndConds"),CONDS);
+$("#ndPain").addEventListener("chipchange",()=>$("#ndPainMore").hidden=!picked("#ndPain").length);
+$("#ndSev").oninput=e=>$("#ndSevOut").textContent=e.target.value;
+$("#ndConds").addEventListener("chipchange",async()=>{if(!S)return;S.conds=picked("#ndConds");await persist();renderTrustees()});
+window.ndSync=()=>{if(!S)return;$$("#ndConds .nd-chip").forEach(c=>c.setAttribute("aria-pressed",(S.conds||[]).includes(c.dataset.id)))};
+const n=id=>{const v=parseFloat($("#"+id).value);return isFinite(v)?v:null};
+function collect(){
+  let temp=n("ndTemp");if(temp!=null&&$("#ndTempU").value==="F")temp=(temp-32)*5/9;
+  let sugar=n("ndSugar");if(sugar!=null&&$("#sugarU").value==="mg")sugar=sugar/18;
+  const dob=S?new Date(S.member.dob+"T00:00:00"):null;
+  return {when:new Date().toISOString(),flags:$$("#ndFlags input:checked").map(i=>i.value),pulse:n("ndPulse"),spo2:n("ndSpo2"),sys:n("ndSys"),dia:n("ndDia"),temp,sugar,weightKg:null,urine:"",
+    pain:picked("#ndPain"),painSev:picked("#ndPain").length?+$("#ndSev").value:0,painOnset:$("#ndOnset").value,painExert:$("#ndExert").value,
+    syms:picked("#ndSyms"),text:$("#ndText").value.trim(),dur:+$("#ndDur").value,trend:$("#ndTrend").value,worried:$("#ndWorried").checked,
+    age:dob?ageOf(dob):null,sex:S?S.member.sex[0]:"",preg:false,conds:S?(S.conds||[]):[]}}
+function trusteeNote(tier){const L=(S&&S.trustees||[]).filter(t=>(tier==="RED"&&t.share.red)||(tier==="ORANGE"&&t.share.orange));
+  return L.length?`<p class="note" style="margin-top:6px">When you save, your Health Trustee${L.length>1?"s":""} ${L.map(t=>esc2(t.name)).join(" and ")} will get a ${tier} alert. You can also send them the details from the Passport tab.</p>`:""}
+function show1(r){const T=NT[r.tier];const reasons=r.why.filter(w=>w.t===r.tier).concat(r.why.filter(w=>w.t!==r.tier)).slice(0,6);
+  $("#ndOut").innerHTML=`<div class="nd-res ${r.tier}" role="alert" id="ndCard"><span class="lab">${T.label}</span><h3>${T.title}</h3>
+    ${r.tier==="RED"?`<p style="margin:0;font-weight:700;font-size:1.1rem">Call 511 now</p>`:""}
+    <b style="font-size:.85rem">Why</b><ul>${reasons.map(w=>`<li>${esc2(w.r)}</li>`).join("")}</ul>
+    <b style="font-size:.85rem">What to do now</b><ul>${T.todo.map(x=>`<li>${esc2(x)}</li>`).join("")}${r.tips.map(x=>`<li>${esc2(x)}</li>`).join("")}</ul></div>
+    ${trusteeNote(r.tier)}
+    <button class="btn" type="button" id="ndSave" style="margin-top:10px;width:100%">Save to my passport</button><p class="msg" id="ndMsg" role="status"></p>`;
+  $("#ndCard").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#ndSave").onclick=async()=>{const d=r.data,day=d.when.slice(0,10),src="Nurse Assistant check";
+    S.checks=S.checks||[];S.checks.unshift({when:d.when,tier:r.tier,why:r.why.map(w=>w.r),hadSym:!!(d.syms.length||d.pain.length||d.text),weightKg:null});
+    if(d.sys!=null&&d.dia!=null)S.data.push({m:"bp",a:d.sys,b:d.dia,d:day,src,note:"Nurse Assistant: "+r.tier});
+    if(d.pulse!=null)S.data.push({m:"pulse",a:d.pulse,d:day,src,note:""});
+    if(d.spo2!=null)S.data.push({m:"spo2",a:d.spo2,d:day,src,note:""});
+    if(d.sugar!=null)S.data.push({m:"glu",a:+d.sugar.toFixed(1),d:day,src,note:"Not fasting"});
+    await persist();render();$("#ndSave").disabled=true;$("#ndMsg").textContent="Saved and encrypted in your passport."}}
+$("#ndForm").addEventListener("submit",e=>{e.preventDefault();show1(runTriage(collect()))});
+})();
+
+/* ---------- boot ---------- */
+buildPicker();setLabels();setAge();
+applyTheme(THEMES.find(t=>t.id===ls.get("kyn-theme"))||THEMES[0]);
+show(ls.get("kyn-vault")?"lock":"setup");
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KYN Health Passport</string>
+    <string name="title_activity_main">KYN Health Passport</string>
+    <string name="package_name">bb.kyn.passport</string>
+    <string name="custom_url_scheme">bb.kyn.passport</string>
+</resources>
