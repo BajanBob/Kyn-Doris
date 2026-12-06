@@ -1,0 +1,15 @@
+KYN HEALTH PASSPORT with Nurse Doris - version 1.1.0-pre2 (6 December 2026)
+
+ANDROID PHONES AND TABLETS
+1. Copy KYN-Health-Passport-1.1.0-pre2.apk to the phone (or open it from WhatsApp or email).
+2. Tap it. If Android asks, allow "Install unknown apps" for that app once.
+3. Open KYN Health Passport and enter the passport code from your welcome message.
+
+iPHONE AND iPAD
+The iPhone and iPad app is delivered through Apple TestFlight. You will receive an
+email invitation from Apple; follow it to install TestFlight and then KYN Health Passport.
+
+All KYN Passports must be activated within 48 hours.
+Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511.
+
+Help: KYN Representative · 230-6120 · passports@kynpharmacy.com
