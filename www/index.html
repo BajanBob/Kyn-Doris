@@ -142,6 +142,11 @@ input,select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;ba
 .mon{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mon .th{cursor:default}.mon .th.now{border-color:var(--ink)}.mon small.tag{font-weight:700;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
+.clientonly{display:none}
+.client .testonly{display:none!important}.client .clientonly{display:block}
+.client body,html.client body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--ground)}
+.client .stage{display:block;max-width:none}.client .app{border-radius:0;border:0;box-shadow:none;min-height:100vh}
+.client .seg button{pointer-events:none}
 .nd-flag{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:.84rem;color:var(--ink);font-weight:400;flex-direction:row;cursor:pointer;background:#fff}
 .nd-flag input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--crit)}
 .nd-flag.on{border-color:var(--crit);background:var(--crit-bg)}
@@ -195,8 +200,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 </style>
 </head>
 <body>
-<header class="picker">
-  <h1>KYN Health Passport with Nurse Assistant &middot; test build 7</h1>
+<header class="picker testonly">
+  <h1>KYN Health Passport with Nurse Assistant &middot; test build 8</h1>
   <p>Test member <b>Jane Doe</b> (fictitious). Her passport is encrypted on the phone with AES-256 when she taps Save, and only the encrypted copy is kept. Nurse Doris, the built-in Nurse Assistant, checks how she feels. She can name up to two Health Trustees by WhatsApp, choose what each one receives, and revoke them at any time. Test PIN: <b style="font-family:var(--mono)">246810</b></p>
   <div class="themes" id="themes" aria-live="polite"></div>
 </header>
@@ -227,7 +232,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <p class="msg" id="eMsg" role="status"></p>
         <div class="secure" id="eDone" hidden>Your passport code <i id="eCode"></i></div>
         <button class="btn alt" type="button" id="eHave" style="width:100%">I already have a code</button>
-        <p class="note" id="testNote"></p>
+        <p class="note testonly" id="testNote"></p>
         <form id="setupForm" hidden>
           <label class="full">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
           <label class="full">Full name<input id="sName" value="Jane Doe" autocomplete="off"></label>
@@ -240,8 +245,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <label>Age<input id="sAge" readonly tabindex="-1"></label>
           <label class="toggle full"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
           <label class="full" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
-          <label class="toggle full"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
-          <label class="toggle full"><input type="checkbox" id="sAgree"> I have read the <a href="#" id="sReadDisc">important health information</a>: Nurse Doris is not a doctor, and in an emergency I call 511.</label>
+          <label class="toggle full testonly"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
+          <label class="toggle full"><input type="checkbox" id="sAgree"><span>I have read the <a href="#" id="sReadDisc">important health information</a>: Nurse Doris is not a doctor, and in an emergency I call 511.</span></label>
           <div class="full" id="sDisc" hidden></div>
           <button class="btn full" type="submit" id="saveBtn">Save &amp; encrypt</button>
         </form>
@@ -352,7 +357,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         </form>
         <p class="msg" id="addMsg" role="status"></p>
       </div>
-      <div class="row">
+      <div class="row testonly">
         <button class="btn ghost" id="demoCrit" type="button">Try a dangerous reading</button>
         <button class="btn alt" id="demoReset" type="button">Reset sample readings</button>
       </div>
@@ -436,7 +441,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <label>Relationship<select id="fmRel"><option>Spouse or partner</option><option>Child</option><option>Parent</option><option>Other dependant</option></select></label>
           <label>Sex<select id="fmSex"><option>Female</option><option>Male</option></select></label>
           <label>Date of birth<input id="fmDob" type="date"></label>
-          <label class="full">Their National Registration Number<input id="fmNrn" inputmode="numeric" maxlength="11" placeholder="000000-0000" autocomplete="off"></label>
+          <label class="full" id="fmCodeRow" hidden>Their passport code (from your family pack letter)<input id="fmCode" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
+          <label class="full" id="fmNrnRow">Their National Registration Number<input id="fmNrn" inputmode="numeric" maxlength="11" placeholder="000000-0000" autocomplete="off"></label>
           <button class="btn full" type="submit" id="fmGo">Add to family pack</button>
         </form>
         <div class="scan" id="childPin" hidden>
@@ -472,8 +478,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <span class="no" style="grid-column:1/-1">Cloud sync</span>
         </div>
         <div class="row">
-          <button class="btn" id="scanBtn" type="button">Test a clinic scan</button>
-          <button class="btn alt" id="btBtn" type="button">Test Bluetooth share</button>
+          <button class="btn testonly" id="scanBtn" type="button">Test a clinic scan</button>
+          <button class="btn alt testonly" id="btBtn" type="button">Test Bluetooth share</button>
           <button class="btn alt" id="emBtn" type="button">Share by email</button>
         </div>
         <div class="scan" id="scanBox" hidden>
@@ -506,8 +512,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <button type="button" data-tier="basic" aria-pressed="true"><b>Basic</b><span>$75 / 24 months</span></button>
           <button type="button" data-tier="plus" aria-pressed="false"><b>Plus</b><span>$120 / 24 months</span></button>
         </div>
-        <label>Renewal code<input id="rCode" placeholder="KYN-R-XXXX-XXXX" autocomplete="off"></label>
-        <button class="btn" id="renewBtn" type="button">Apply renewal code</button>
+        <p class="note clientonly">Your tier and renewals are managed by your health plan. Call 230-6120 to upgrade or renew.</p>
+        <label class="testonly">Renewal code<input id="rCode" placeholder="KYN-R-XXXX-XXXX" autocomplete="off"></label>
+        <button class="btn testonly" id="renewBtn" type="button">Apply renewal code</button>
         <p class="msg" id="renewMsg" role="status"></p>
       </div>
 
@@ -562,7 +569,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
     </nav>
   </section>
 
-  <aside class="side">
+  <aside class="side testonly">
     <div class="card">
       <h2>What is stored, and where</h2>
       <div style="overflow-x:auto">
@@ -637,7 +644,10 @@ const SAMPLE=()=>[
   {m:"chol",a:5.3,d:"2026-10-12",src:"Lab (Bluetooth)",note:""},
   {m:"spo2",a:98,d:"2026-10-19",src:"KYN Pharmacy (Bluetooth)",note:""}
 ];
-const TODAY=new Date("2026-11-26T12:00:00");
+const CLIENT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||new URLSearchParams(location.search).get("client")==="1";
+if(CLIENT)document.documentElement.classList.add("client");
+const TODAY=CLIENT?new Date():new Date("2026-11-26T12:00:00");
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TIERS={basic:{name:"Basic",price:"$75"},plus:{name:"Plus",price:"$120"}};
 const RANK={normal:0,borderline:1,high:2,critical:3};
 const LABEL={normal:"Normal",borderline:"Watch",high:"See doctor",critical:"Danger"};
@@ -779,6 +789,7 @@ function render(){
   const app=$("app");app.classList.toggle("danger",worst==="critical");app.classList.toggle("good",worst==="normal"&&S.data.length>0);
   let b;
   if(worst==="critical") b=`<div class="banner crit"><h3>Urgent: dangerous reading</h3><p>${MEAS[worstR.m].name} <span class="num">${valTxt(worstR)} ${MEAS[worstR.m].unit}</span>. Seek medical care now. Ambulance: <b>511</b>.</p></div>`;
+  else if(!S.data.length) b=`<div class="banner mon"><h3>Welcome to your KYN Passport</h3><p>Add your first reading from the Add tab, or get a free blood pressure and sugar check at KYN Pharmacy.</p></div>`;
   else if(worst==="normal") b=`<div class="banner ok"><h3>All your numbers are in range</h3><p>Keep it up. Next free check at KYN Pharmacy any time.</p></div>`;
   else b=`<div class="banner ${worst==="high"?"warn":"mon"}"><h3>${worst==="high"?"See a doctor within 24 hours":"A few readings need watching"}</h3><p>${MEAS[worstR.m].name} is ${LABEL[worst].toLowerCase()} at <span class="num">${valTxt(worstR)}</span>. You'll get a weekly reminder until it's back in range.</p></div>`;
   $("banner").innerHTML=b;
@@ -839,13 +850,14 @@ function renderPass(){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tier===S.tier));
   renderTrustees();
   const base=[["App, trends and alerts","Both tiers","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Free BP and glucose check","Every pharmacy visit","Active"],["10% off wellness products","KYN Pharmacy","Active"],
-    ["Free glucometer / BP monitor","Sponsor-funded, if eligible",S.tier==="plus"?"Priority":"Eligible"],["Monthly giveaway draw","Log 4 readings this month","2 of 4"]];
-  const extra=S.tier==="plus"?[["Baseline lab panel","Lipids, HbA1c, liver, kidney","Done Jul 2026"],["12-month repeat panel","Same tests, to track change","Due Jul 2027"],["hs-CRP and thyroid (TSH)","Inflammation and hormone check","Included"],["15% off further lab tests","Partner laboratory","Active"]]
+    ["Free glucometer / BP monitor","Sponsor-funded, if eligible",S.tier==="plus"?"Priority":"Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
+  const extra=S.tier==="plus"?[["Baseline lab panel","Lipids, HbA1c, liver, kidney","Included"],["12-month repeat panel","Same tests, to track change","Included"],["hs-CRP and thyroid (TSH)","Inflammation and hormone check","Included"],["15% off further lab tests","Partner laboratory","Active"]]
     :[["Upgrade to Plus","Adds lab panels and 15% lab discount",showPrice()?"$45 more":"Ask your plan"]];
   $("benefits").innerHTML=[...base,...extra].map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
   if(rawKey)fingerprint(rawKey).then(f=>$("fp").textContent="key "+f);
   document.querySelectorAll(".seg button span").forEach((sp,i)=>sp.textContent=showPrice()?(i?"$120":"$75")+" / 24 months":"24 months · paid by your plan");
-  const n=outbox().find(x=>x.code===S.pass.code);$("pReg").textContent=S.regAt?"Activation recorded "+fmt(new Date(S.regAt)):n?"Waiting to send (will retry)":"Activation recorded";
+  const n=outbox().find(x=>x.code===S.pass.code);if(CLIENT&&!KYN_API){const t=`KYN activation: ${S.pass.code} activated on ${fmt(new Date(S.pass.act+"T12:00:00"))}`;$("pReg").innerHTML=`Activated · <a href="https://wa.me/12462306120?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">confirm with KYN on WhatsApp</a>`}
+  else $("pReg").textContent=S.regAt?"Activation recorded "+fmt(new Date(S.regAt)):n?"Waiting to send (will retry)":"Activation recorded";
   $("pPaid").textContent=S.plan==="TriSecure"?"TriSecure member benefit":`${S.plan||"Insurer"} Wellness Benefit`;
   renderFamily();
 }
@@ -872,7 +884,7 @@ $("setupForm").onsubmit=async e=>{
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
   if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
-  const act="2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
+  const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
   S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
   VK="kyn-vault";addProfile(VK,name);
   step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
@@ -918,7 +930,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    a pretend registry on this device, clearly labelled.
    ===================================================================== */
 const KYN_API="";
-const APP_VERSION="1.0.6";
+const APP_VERSION="1.1.0";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -932,6 +944,7 @@ const simSave=r=>ls.set("kyn-sim-registry",JSON.stringify(r));
 async function api(path,body){
   if(KYN_API){const res=await fetch(KYN_API+"/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-KYN-App":APP_VERSION},body:JSON.stringify(body)});
     const j=await res.json().catch(()=>({}));if(!res.ok)throw Object.assign(new Error(j.error||"server"),{code:j.code||res.status});return j}
+  if(CLIENT)throw Object.assign(new Error("offline"),{code:"no_registry"});
   await wait(350);const r=simReg();
   if(path==="enrol/claim"){const h=await sha(nrnDigits(body.nrn));if(r.nrn[h])throw Object.assign(new Error("exists"),{code:"exists"});
     const code=r.pool.shift()||genCode();r.nrn[h]={code,role:body.role,familyOf:body.familyOf||null,at:new Date().toISOString()};simSave(r);return {code,plan:body.plan||"TriSecure",tier:"basic"}}
@@ -954,6 +967,11 @@ function renderWho(){const p=profiles();$("whoRow").hidden=p.length<2;$("whoSel"
 /* ---------- enrolment screen ---------- */
 function initEnrol(){
   const q=new URLSearchParams(location.search);const plan=q.get("plan");if(plan&&[...$("sPlan").options].some(o=>o.value===plan))$("sPlan").value=plan;
+  if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","sCode"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";}
+  if(CLIENT&&!KYN_API){$("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;$("sCode").readOnly=false;
+    document.querySelector("#view-setup .card h2").textContent="Create your KYN Passport";
+    document.querySelector("#view-setup .card .sub").textContent="Enter the passport code from your welcome message or letter. Your details stay on this phone and are encrypted when you tap Save.";
+    $("fmCodeRow").hidden=false;$("fmNrnRow").hidden=true;}
   $("testNote").textContent=KYN_API?"":"Test mode: codes come from a pretend registry on this device. Test NRN 800314-0123 works once; press Check again to see the duplicate message.";
 }
 $("eNrn").addEventListener("input",e=>{const c=e.target.selectionStart,f=nrnFmt(e.target.value);e.target.value=f});
@@ -985,12 +1003,15 @@ function renderFamily(){
 $("famForm").onsubmit=async e=>{e.preventDefault();const m=$("fmMsg");
   const name=$("fmName").value.trim(),dob=$("fmDob").value,nrn=$("fmNrn").value;
   if(!name||!dob){m.textContent="Enter their name and date of birth.";return}
-  if(!nrnOK(nrn)){m.textContent="Their National Registration Number has 10 digits.";return}
-  $("fmGo").disabled=true;m.textContent="Checking the KYN registry…";
-  try{const r=await api("enrol/claim",{nrn:nrnDigits(nrn),role:$("fmRel").value,familyOf:S.pass.code,plan:S.plan});
+  const byCode=!$("fmCodeRow").hidden;const fc=$("fmCode").value.trim().toUpperCase();
+  if(byCode){if(!codeOK(fc)){m.textContent="Check their passport code. It looks like KYN-XXXX-XXXX-XXXX.";return}
+    if(fc===S.pass.code||(S.family||[]).some(f=>f.code===fc)){m.textContent="That code is already used in your family pack.";return}}
+  else if(!nrnOK(nrn)){m.textContent="Their National Registration Number has 10 digits.";return}
+  $("fmGo").disabled=true;m.textContent=byCode?"":"Checking the KYN registry…";
+  try{const r=byCode?{code:fc}:await api("enrol/claim",{nrn:nrnDigits(nrn),role:$("fmRel").value,familyOf:S.pass.code,plan:S.plan});
     const age=ageOf(new Date(dob+"T00:00:00"));
-    S.family=S.family||[];S.family.push({id:"f"+Date.now().toString(36),name,rel:$("fmRel").value,sex:$("fmSex").value,dob,age,code:r.code,nrnMask:nrnMask(nrn),added:new Date().toISOString()});
-    ["fmName","fmDob","fmNrn"].forEach(i=>$(i).value="");await persist();renderFamily();
+    S.family=S.family||[];S.family.push({id:"f"+Date.now().toString(36),name,rel:$("fmRel").value,sex:$("fmSex").value,dob,age,code:r.code,nrnMask:byCode?"on file":nrnMask(nrn),added:new Date().toISOString()});
+    ["fmName","fmDob","fmNrn","fmCode"].forEach(i=>$(i).value="");await persist();renderFamily();
     m.textContent=`${name} added with code ${r.code}.`}
   catch(err){m.textContent=err.code==="exists"?"That National Registration Number already has a KYN Passport.":err.code==="not_eligible"?"That number isn't on an eligible plan. Please call 230-6120.":"We couldn't reach the KYN registry. Try again."}
   $("fmGo").disabled=false};
@@ -1032,7 +1053,7 @@ $("sReadDisc").onclick=e=>{e.preventDefault();$("sDisc").hidden=!$("sDisc").hidd
 
 /* ---------- add reading ---------- */
 const setLabels=()=>{const M=MEAS[$("fMeasure").value];$("lblA").firstChild.textContent=M.two?M.a:`Value (${M.unit})`;$("lblB").classList.toggle("hidden",!M.two)};
-$("fMeasure").onchange=setLabels;$("fDate").value="2026-11-26";
+$("fMeasure").onchange=setLabels;$("fDate").value=isoDay(TODAY);
 $("addForm").onsubmit=async e=>{e.preventDefault();const m=$("fMeasure").value,M=MEAS[m];
   const a=parseFloat($("fA").value),b=parseFloat($("fB").value);
   if(isNaN(a)||(M.two&&isNaN(b))){$("addMsg").textContent="Enter a number for each value.";return}
@@ -1042,7 +1063,7 @@ $("demoCrit").onclick=async()=>{S.data.push({m:"bp",a:186,b:122,d:"2026-11-26",s
 $("demoReset").onclick=async()=>{S.data=SAMPLE();sel="bp";await persist();render();$("addMsg").textContent="Sample readings restored and re-encrypted."};
 
 /* ---------- tier, renewal ---------- */
-document.querySelector(".seg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;S.tier=b.dataset.tier;await persist();renderPass()};
+document.querySelector(".seg").onclick=async e=>{const b=e.target.closest("button");if(!b||CLIENT)return;S.tier=b.dataset.tier;await persist();renderPass()};
 const usedCodes=new Set();
 $("renewBtn").onclick=async()=>{const c=$("rCode").value.trim().toUpperCase();
   if(!/^KYN-R-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$("renewMsg").textContent="That code doesn't look right. Renewal codes look like KYN-R-7F3K-92QX.";return}
@@ -1168,7 +1189,7 @@ $("emGo").onclick=async()=>{const to=$("emTo").value.trim(),out=$("emOut");
     <div class="payload" style="max-height:120px">${esc(body)}</div>
     <div class="row"><button class="btn" type="button" id="emCopy">Copy email text</button><a class="btn alt" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("KYN Health Passport shared with you")}&body=${encodeURIComponent(body)}">Open in email app</a></div>
     <p class="note">If your email app doesn't open, copy the text and paste it into a new email.</p>
-    <details style="font-size:.84rem"><summary style="cursor:pointer;font-weight:700">Test: open it as the recipient</summary>
+    <details class="testonly" style="font-size:.84rem"><summary style="cursor:pointer;font-weight:700">Test: open it as the recipient</summary>
       <label>One-time code<input id="emTest" inputmode="numeric" maxlength="6" autocomplete="off"></label>
       <button class="btn alt" type="button" id="emOpen" style="margin-top:6px">Open shared passport</button><div id="emOpened"></div></details>`;
   $("emCopy").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("emCopy").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents(out.querySelector(".payload"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("emCopy").textContent="Text selected: copy it"}};
