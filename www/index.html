@@ -321,6 +321,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <button class="btn alt" type="button" id="homeNurse">How are you feeling? Ask the Nurse Assistant</button>
       <button class="btn" type="button" id="homeTrust">Choose my Health Trustees</button>
       <p class="note" style="text-align:center"><a href="#" id="homeDisc">Important health information</a> · Emergency? Call 511</p>
+      <p class="note" style="text-align:center">Help: KYN Representative · 230-6120 · passports@kynpharmacy.com</p>
     </div>
 
     <!-- READINGS -->
@@ -512,7 +513,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <button type="button" data-tier="basic" aria-pressed="true"><b>Basic</b><span>$75 / 24 months</span></button>
           <button type="button" data-tier="plus" aria-pressed="false"><b>Plus</b><span>$120 / 24 months</span></button>
         </div>
-        <p class="note clientonly">Your tier and renewals are managed by your health plan. Call 230-6120 to upgrade or renew.</p>
+        <p class="note clientonly">Your tier and renewals are managed by your health plan. Call 230-6120 or email passports@kynpharmacy.com to upgrade or renew.</p>
         <label class="testonly">Renewal code<input id="rCode" placeholder="KYN-R-XXXX-XXXX" autocomplete="off"></label>
         <button class="btn testonly" id="renewBtn" type="button">Apply renewal code</button>
         <p class="msg" id="renewMsg" role="status"></p>
@@ -920,7 +921,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
   if(p!==$("rcPin2").value){m.textContent="The two PINs don't match.";return}
   m.textContent="Checking…";
   try{await recoverWith($("rcCode").value,p);["rcCode","rcPin","rcPin2"].forEach(i=>$(i).value="");$("recForm").hidden=true;$("forgotBtn").hidden=false;m.textContent="";render();show("home")}
-  catch(err){m.textContent=err.message==="none"?"This passport was made before recovery codes. Please contact 230-6120.":"That recovery code doesn't match this passport. Check it and try again."}};
+  catch(err){m.textContent=err.message==="none"?"This passport was made before recovery codes. Please call 230-6120 or email passports@kynpharmacy.com.":"That recovery code doesn't match this passport. Check it and try again."}};
 
 
 /* =====================================================================
@@ -930,7 +931,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    a pretend registry on this device, clearly labelled.
    ===================================================================== */
 const KYN_API="";
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.1.0-pre2";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -982,7 +983,7 @@ $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textCon
     $("sCode").value=r.code;$("eCode").textContent=r.code;$("eDone").hidden=false;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;
     $("sCode").readOnly=true;$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eNrn").value="";
     m.textContent="Your code is reserved for you. Now finish your passport below.";}
-  catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or call 230-6120.":err.code==="not_eligible"?"We can't find this number on an eligible plan. Please call 230-6120.":"We couldn't reach the KYN registry. Check your internet and try again."}
+  catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or call 230-6120 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible plan. Please call 230-6120 or email passports@kynpharmacy.com.":"We couldn't reach the KYN registry. Check your internet and try again."}
   $("eGo").disabled=false};
 $("eHave").onclick=()=>{$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;$("sCode").focus()};
 
@@ -1013,7 +1014,7 @@ $("famForm").onsubmit=async e=>{e.preventDefault();const m=$("fmMsg");
     S.family=S.family||[];S.family.push({id:"f"+Date.now().toString(36),name,rel:$("fmRel").value,sex:$("fmSex").value,dob,age,code:r.code,nrnMask:byCode?"on file":nrnMask(nrn),added:new Date().toISOString()});
     ["fmName","fmDob","fmNrn","fmCode"].forEach(i=>$(i).value="");await persist();renderFamily();
     m.textContent=`${name} added with code ${r.code}.`}
-  catch(err){m.textContent=err.code==="exists"?"That National Registration Number already has a KYN Passport.":err.code==="not_eligible"?"That number isn't on an eligible plan. Please call 230-6120.":"We couldn't reach the KYN registry. Try again."}
+  catch(err){m.textContent=err.code==="exists"?"That National Registration Number already has a KYN Passport.":err.code==="not_eligible"?"That number isn't on an eligible plan. Please call 230-6120 or email passports@kynpharmacy.com.":"We couldn't reach the KYN registry. Try again."}
   $("fmGo").disabled=false};
 $("famList").addEventListener("click",e=>{const b=e.target.closest("[data-child]");if(!b)return;childPending=S.family.find(f=>f.id===b.dataset.child);
   $("childPinTitle").textContent=`Set up ${childPending.name.split(" ")[0]}'s passport on this phone`;$("childPin").hidden=false;$("cpPin").focus()});

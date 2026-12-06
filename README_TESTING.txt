@@ -1,4 +1,4 @@
-KYN HEALTH PASSPORT with Nurse Doris  -  Pre-release 1.1.0-pre1 (6 Dec 2026)
+KYN HEALTH PASSPORT with Nurse Doris  -  Pre-release 1.1.0-pre2 (6 Dec 2026)
 App ID: bb.kyn.passport     Android and iPhone/iPad (one shared app)
 
 THIS IS THE CLIENT BUILD
@@ -11,7 +11,7 @@ THIS IS THE CLIENT BUILD
 - Required tick for the important health information before a passport is created.
 
 ANDROID (phones and tablets)
- Ready-built: KYN-Health-Passport-1.1.0-pre1.apk. Open it on the phone; allow
+ Ready-built: KYN-Health-Passport-1.1.0-pre2.apk. Open it on the phone; allow
  "Install unknown apps" once. To rebuild: install Node.js 20+ and Android Studio,
  run  npm install  then  cd android && ./gradlew assembleDebug
  For Google Play: Build > Generate Signed App Bundle (.aab) with your own upload key.
@@ -23,3 +23,4 @@ iPHONE and iPAD (one app supports both)
  The .ipa in the release is unsigned and is for re-signing only.
 
 Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511.
+Help: KYN Representative · 230-6120 · passports@kynpharmacy.com
