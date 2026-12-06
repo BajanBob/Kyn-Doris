@@ -17,10 +17,20 @@
   "build": {
     "appId": "bb.kyn.passport",
     "productName": "KYN Health Passport",
-    "files": ["main.js", "www/**/*"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "icon": "build/icon.ico" },
-    "portable": { "artifactName": "KYN-Health-Passport-${version}-Windows.exe" },
-    "zip": { "artifactName": "KYN-Health-Passport-${version}-Windows-desktop.${ext}" }
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "KYN-Health-Passport-${version}-Windows-desktop.${ext}"
+    },
+    "portable": {
+      "artifactName": "KYN-Health-Passport-${version}-Windows.exe"
+    }
   }
 }
