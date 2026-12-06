@@ -82,6 +82,8 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           cp -r ../www ./www
+          V=$(grep -o 'APP_VERSION="[^"]*"' ../www/index.html | cut -d'"' -f2)
+          node -e "const f='package.json',p=require('./'+f);p.version=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(p,null,2))" "$V"
           npm install --no-audit --no-fund
           npx electron-builder --win portable zip --x64 --publish never
           ls -la dist
@@ -105,7 +107,9 @@ jobs:
           merge-multiple: true
       - name: Name the files and build the member pack
         run: |
-          V=1.1.0-pre3
+          V=$(grep -o 'APP_VERSION="[^"]*"' www/index.html | cut -d'"' -f2)
+          echo "V=$V" >> "$GITHUB_ENV"
+          sed -i "s/1\.1\.0-pre[0-9]*/$V/g" client/How_to_install.txt
           ls -la out
           mkdir -p dist pack
           cp out/KYN-Health-Passport-test.apk dist/KYN-Health-Passport-$V.apk
@@ -115,6 +119,7 @@ jobs:
             cp dist/KYN-Health-Passport-$V-iPhone-iPad-unsigned-ipa.zip pack/
           fi
           for f in out/*Windows*; do [ -f "$f" ] && cp "$f" dist/ && cp "$f" pack/; done
+          [ -f dist/KYN-Health-Passport-$V-Windows.exe ] && cp dist/KYN-Health-Passport-$V-Windows.exe dist/KYN-Health-Passport-Windows.exe
           cp client/*.pdf dist/
           cp dist/KYN-Health-Passport-$V.apk client/*.pdf client/How_to_install.txt pack/
           (cd pack && zip -q ../dist/KYN-Health-Passport-$V-TriSecure-Member-Pack.zip *)
@@ -132,5 +137,5 @@ jobs:
         run: |
           gh release delete test-latest --yes --cleanup-tag || true
           gh release create test-latest dist/* --prerelease \
-            --title "KYN Health Passport 1.1.0-pre3 for TriSecure members ($(date -u +%Y-%m-%d))" \
+            --title "KYN Health Passport $V for TriSecure members ($(date -u +%Y-%m-%d))" \
             --notes-file client/How_to_install.txt
