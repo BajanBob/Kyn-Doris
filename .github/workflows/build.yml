@@ -85,5 +85,5 @@ jobs:
           ls -la out
           gh release delete test-latest --yes --cleanup-tag || true
           gh release create test-latest out/* --prerelease \
-            --title "KYN Health Passport test build ($(date -u +%Y-%m-%d))" \
-            --notes "Test build for live client testing. Android: install KYN-Health-Passport-test.apk. iPhone: the .ipa is unsigned and must be signed with an Apple Developer account before it will install (see README). Test member Jane Doe, code KYN-JD7F-3K92-QXMY, PIN 246810."
+            --title "KYN Health Passport 1.1.0 pre-release ($(date -u +%Y-%m-%d))" \
+            --notes "Android phones and tablets: download KYN-Health-Passport-test.apk on the phone and open it; allow Install unknown apps once. iPhone and iPad: the app is delivered through TestFlight; the .ipa here is unsigned and is for re-signing only. To start, enter the passport code from your welcome message, choose a 6-digit PIN and write down your recovery code. All KYN Passports must be activated within 48 hours. Help: 230-6120 or admin@coopmed.com. Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511."
