@@ -1,4 +1,4 @@
-KYN HEALTH PASSPORT with Nurse Assistant  -  Test build 1.0.6 (26 Nov 2026)
+KYN HEALTH PASSPORT with Nurse Assistant  -  Test build 1.0.7 (26 Nov 2026)
 App ID: bb.kyn.passport          Test member: Jane Doe (fictitious)   Test PIN: 246810   Test code: KYN-JD7F-3K92-QXMY
 
 WHAT'S NEW IN THIS BUILD

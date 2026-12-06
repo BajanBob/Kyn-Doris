@@ -2,7 +2,7 @@
 
 The KYN Health Passport app with Nurse Doris, the built-in Nurse Assistant, for Android and iPhone (Capacitor 8).
 
-**Test build 1.0.6.** Fictitious test member: Jane Doe. Activation code: `KYN-JD7F-3K92-QXMY`. PIN: `246810`.
+**Test build 1.0.7.** Fictitious test member: Jane Doe. Activation code: `KYN-JD7F-3K92-QXMY`. PIN: `246810`.
 
 ## Get the test apps
 

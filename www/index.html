@@ -138,6 +138,8 @@ input,select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;ba
 .seg button span{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
 .seg button[aria-pressed="true"]{border-color:var(--p);background:color-mix(in srgb,var(--p) 8%,#fff)}
 .kv dd.pv{font-family:var(--body);font-size:.9rem;font-weight:700}
+.disc{margin:0;padding-left:1.1em;font-size:.86rem;display:flex;flex-direction:column;gap:6px}.disc b{color:var(--crit)}
+.mon{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mon .th{cursor:default}.mon .th.now{border-color:var(--ink)}.mon small.tag{font-weight:700;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 .nd-flag{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:.84rem;color:var(--ink);font-weight:400;flex-direction:row;cursor:pointer;background:#fff}
@@ -194,9 +196,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 </head>
 <body>
 <header class="picker">
-  <h1>KYN Health Passport with Nurse Assistant &middot; test build 6</h1>
+  <h1>KYN Health Passport with Nurse Assistant &middot; test build 7</h1>
   <p>Test member <b>Jane Doe</b> (fictitious). Her passport is encrypted on the phone with AES-256 when she taps Save, and only the encrypted copy is kept. Nurse Doris, the built-in Nurse Assistant, checks how she feels. She can name up to two Health Trustees by WhatsApp, choose what each one receives, and revoke them at any time. Test PIN: <b style="font-family:var(--mono)">246810</b></p>
-  <div class="themes" id="themes"></div>
+  <div class="themes" id="themes" aria-live="polite"></div>
 </header>
 
 <main class="stage">
@@ -239,6 +241,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <label class="toggle full"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
           <label class="full" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
           <label class="toggle full"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
+          <label class="toggle full"><input type="checkbox" id="sAgree"> I have read the <a href="#" id="sReadDisc">important health information</a>: Nurse Doris is not a doctor, and in an emergency I call 511.</label>
+          <div class="full" id="sDisc" hidden></div>
           <button class="btn full" type="submit" id="saveBtn">Save &amp; encrypt</button>
         </form>
         <ul class="steps" id="saveSteps" hidden>
@@ -310,6 +314,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <div id="tipBox"></div>
       </div>
       <button class="btn alt" type="button" id="homeNurse">How are you feeling? Ask the Nurse Assistant</button>
+      <button class="btn" type="button" id="homeTrust">Choose my Health Trustees</button>
+      <p class="note" style="text-align:center"><a href="#" id="homeDisc">Important health information</a> · Emergency? Call 511</p>
     </div>
 
     <!-- READINGS -->
@@ -392,7 +398,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         </div>
         <div class="card"><h2>My long-term conditions</h2><p class="sub">Saved in your passport to tailor advice.</p><div class="nd-chips" id="ndConds"></div></div>
         <button class="btn" type="submit">Ask Nurse Doris</button>
-        <p class="note">The Nurse Assistant is not a doctor and does not diagnose. Emergency? Call 511.</p>
+        <p class="note">The Nurse Assistant is not a doctor and does not diagnose. Emergency? Call 511. <a href="#" class="toDisc">Read the important health information</a></p>
       </form>
       <div id="ndOut"></div>
     </div>
@@ -508,6 +514,20 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <div class="card">
         <h2>My benefits</h2>
         <ul class="log" id="benefits"></ul>
+      </div>
+
+      <div class="card" id="discCard" style="border-color:var(--crit)">
+        <h2>Important health information</h2>
+        <ul class="disc">
+          <li><b>Emergency? Call 511</b> or go to the Queen Elizabeth Hospital A&amp;E. Don’t wait for the app.</li>
+          <li><b>Nurse Doris is not a doctor.</b> She is a virtual nurse who gives guidance only. She does not diagnose, treat or prescribe.</li>
+          <li><b>Her colours are guidance:</b> RED means get urgent help now, ORANGE means see a doctor within 24 hours, BLUE means look after yourself and monitor. If you feel worse than she says, get help anyway.</li>
+          <li><b>Readings guide, they don’t diagnose.</b> Home readings can be wrong. Always confirm with your doctor before changing any medicine.</li>
+          <li><b>Designed for adults.</b> A child who is unwell should be seen by a doctor.</li>
+          <li><b>Sharing can’t be undone.</b> Anything sent to a Health Trustee or by email stays with them. Revoking stops only future messages.</li>
+          <li><b>Keep your PIN and recovery code safe.</b> Without them nobody, including KYN, can open your passport.</li>
+          <li>Your information is handled under the Barbados Data Protection Act 2019.</li>
+        </ul>
       </div>
 
       <div class="card">
@@ -721,17 +741,27 @@ function show(v){
 }
 
 /* ---------- theme picker ---------- */
+/* Monthly colours: Sunrise Orange in even-numbered months counted from year 0
+   (January 2027 = Sunrise Orange), Gold Standard in the others (December 2026 = Gold).
+   The change happens automatically at the start of the 1st of each month, on the phone's own clock. */
+const MONTHLY=["sunrise","gold"];
+const monthTheme=d=>THEMES.find(t=>t.id===MONTHLY[(d.getFullYear()*12+d.getMonth())%2]);
+let preview=null,themeMonth="";
+function applyMonthly(force){const now=new Date();const key=now.getFullYear()+"-"+now.getMonth();
+  if(!force&&key===themeMonth)return;themeMonth=key;applyTheme(preview||monthTheme(now));buildPicker()}
 function applyTheme(t){
   theme=t;const R=document.documentElement.style;
   R.setProperty("--p",t.p);R.setProperty("--p-ink",t.ink);R.setProperty("--s",t.s);R.setProperty("--ground",t.ground);R.setProperty("--head-grad",t.grad);
   document.querySelectorAll(".th").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===t.id));
-  ls.set("kyn-theme",t.id);if(S)renderChart();renderQR();
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.p;if(S)renderChart();renderQR();
 }
 function buildPicker(){
-  $("themes").innerHTML=THEMES.map((t,i)=>`<button class="th" data-id="${t.id}" aria-pressed="false" type="button">
+  const now=new Date(),cur=monthTheme(now),nx=new Date(now.getFullYear(),now.getMonth()+1,1),nxt=monthTheme(nx);
+  const mon=d=>d.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  $("themes").innerHTML=[[cur,"This month, "+mon(now)],[nxt,"From 1 "+mon(nx)]].map(([t,l])=>`<button class="th${t===theme?" now":""}" data-id="${t.id}" aria-pressed="${t===theme}" type="button" title="Preview">
     <span class="sw"><i style="background:${t.p}"></i><i style="background:${t.s}"></i><i style="background:#fff"></i><i style="background:${t.ground}"></i></span>
-    <b>${i+1}. ${t.name}</b><small>${t.desc}</small></button>`).join("");
-  $("themes").onclick=e=>{const b=e.target.closest(".th");if(b)applyTheme(THEMES.find(t=>t.id===b.dataset.id))};
+    <b>${t.name}</b><small class="tag">${l}</small></button>`).join("")+`<p class="note" style="grid-column:1/-1">Colours change automatically on the 1st of every month, alternating Sunrise Orange and Gold Standard. Tap a colour to preview it; reload to return to this month’s.</p>`;
+  $("themes").onclick=e=>{const b=e.target.closest(".th");if(b){preview=THEMES.find(t=>t.id===b.dataset.id);applyTheme(preview);buildPicker()}};
 }
 
 /* ---------- rendering ---------- */
@@ -840,9 +870,10 @@ $("setupForm").onsubmit=async e=>{
   if(!name||!dob){m.textContent="Enter your name and date of birth.";return}
   if(!/^\d{6}$/.test(pin)){m.textContent="Your PIN must be 6 digits.";return}
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
+  if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act="2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
-  S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[]};
+  S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
   VK="kyn-vault";addProfile(VK,name);
   step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
   step("pin","done");step("enc","run");await persist();await wait(250);step("enc","done");
@@ -992,6 +1023,12 @@ $("wipeYes").onclick=()=>{ls.del(VK);removeProfile(VK);$("wipeConfirm").hidden=t
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 $("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t){sel=t.dataset.m;render()}};
 $("homeNurse").onclick=()=>show("doris");
+function goCard(id){show("pass");setTimeout(()=>$(id).scrollIntoView({behavior:"smooth",block:"start"}),50)}
+$("homeTrust").onclick=()=>goCard("trCard");
+$("homeDisc").onclick=e=>{e.preventDefault();goCard("discCard")};
+document.querySelectorAll(".toDisc").forEach(a=>a.onclick=e=>{e.preventDefault();goCard("discCard")});
+$("sDisc").innerHTML=`<div class="card" style="border-color:var(--crit)">${$("discCard").innerHTML}</div>`;
+$("sReadDisc").onclick=e=>{e.preventDefault();$("sDisc").hidden=!$("sDisc").hidden};
 
 /* ---------- add reading ---------- */
 const setLabels=()=>{const M=MEAS[$("fMeasure").value];$("lblA").firstChild.textContent=M.two?M.a:`Value (${M.unit})`;$("lblB").classList.toggle("hidden",!M.two)};
@@ -1283,7 +1320,7 @@ $("#ndForm").addEventListener("submit",e=>{e.preventDefault();show1(runTriage(co
 
 /* ---------- boot ---------- */
 buildPicker();setLabels();setAge();
-applyTheme(THEMES.find(t=>t.id===ls.get("kyn-theme"))||THEMES[0]);
+ls.del("kyn-theme");applyMonthly(true);setInterval(()=>applyMonthly(false),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyMonthly(false)});
 if(!profiles().length&&ls.get("kyn-vault"))addProfile("kyn-vault","My passport");
 if(profiles().length){VK=profiles()[0].vk;show("lock");renderWho()}else show("setup");
 initEnrol();flushOutbox();window.addEventListener("online",flushOutbox);document.addEventListener("visibilitychange",()=>{if(!document.hidden)flushOutbox()});
