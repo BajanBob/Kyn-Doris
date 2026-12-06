@@ -21,6 +21,7 @@ Every push to `main` builds the apps on GitHub. The newest ones are on the **Rel
 - Move to a new phone: an encrypted backup the holder restores on the new phone with their PIN.
 - Enrolment by National Registration Number, with a duplicate check against the KYN registry.
 - Family pack: each person on the policy gets their own code; under-18s get their own encrypted passport on the parent's phone.
+- Codes sent by Names Miner: each code only activates with the holder's own National Registration Number (see `server/README.md`, Sending codes with Names Miner).
 - Registry server for Wix: see `server/README.md`.
 
 ## Changing the app

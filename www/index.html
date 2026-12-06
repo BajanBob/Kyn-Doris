@@ -243,6 +243,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <p class="note testonly" id="testNote"></p>
         <form id="setupForm" hidden>
           <label class="full">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
+          <label class="full" id="sNrnRow" hidden>Your National Registration Number (to confirm this code is yours)<input id="sNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000"></label>
           <label class="full">Full name<input id="sName" value="Jane Doe" autocomplete="off"></label>
           <label>Sex<select id="sSex"><option value="Female">Female</option><option value="Male">Male</option></select></label>
           <label>Date of birth<input id="sDob" type="date" value="1980-03-14"></label>
@@ -894,6 +895,22 @@ $("setupForm").onsubmit=async e=>{
   if(!/^\d{6}$/.test(pin)){m.textContent="Your PIN must be 6 digits.";return}
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
   if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
+  if(INV_NEED){
+    if(invTries()>=5){m.textContent="Too many tries on this phone. Please call 230-6120 or email passports@kynpharmacy.com.";return}
+    if(!nrnOK($("sNrn").value)){m.textContent="Enter your 10-digit National Registration Number to confirm this code is yours.";return}
+    const nd=nrnDigits($("sNrn").value);
+    const wrong=()=>{try{ls.set("kyn-inv-tries",String(invTries()+1))}catch(e){};m.textContent="This National Registration Number doesn't match the code KYN sent you. Check both and try again. If it still doesn't work, call 230-6120.";};
+    if(KYN_API||!CLIENT){
+      $("saveBtn").disabled=true;m.textContent="Checking with the KYN registry…";
+      try{const r=await api("invite/redeem",{code,nrn:nd});if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;m.textContent="";}
+      catch(err){$("saveBtn").disabled=false;
+        if(err.code==="mismatch")return wrong();
+        m.textContent=err.code==="expired"?"This code has expired. Please ask KYN to send you a new one: call 230-6120.":err.code==="locked"||err.code==="rate"?"Too many tries. This code is now locked. Please call 230-6120.":err.code==="activated"?"This code has already been used to make a passport. To move it to a new phone use Move to a new phone.":err.code==="bad_code"?"We don't recognise this code. Check it, or ask KYN to send it again.":"We couldn't reach the KYN registry. Check your internet and try again.";return}
+      $("saveBtn").disabled=false;
+    }else if(INV_V){if(await hex4(code+"|"+nd)!==INV_V)return wrong()}
+    try{ls.del?ls.del("kyn-inv-tries"):ls.set("kyn-inv-tries","0")}catch(e){}
+    $("sNrn").value="";
+  }
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
   S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
@@ -941,12 +958,18 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    a pretend registry on this device, clearly labelled.
    ===================================================================== */
 const KYN_API="";
-const APP_VERSION="1.1.0-pre3";
+const APP_VERSION="1.1.0-pre4";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
 const nrnFmt=v=>{const d=nrnDigits(v);return d.length>6?d.slice(0,6)+"-"+d.slice(6,10):d};
 const nrnMask=v=>"••••••-"+nrnDigits(v).slice(6);
+/* Invitation codes sent by Names Miner: the code only opens with the NRN it was issued for.
+   Live registry: checked by invite/redeem. Offline: the link carries v = 4 hex of SHA-256(code|nrn). */
+let INV_V="",INV_NEED=false;
+async function hex4(t){const d=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(t)));return [...d.slice(0,2)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function needNrn(on){INV_NEED=on;$("sNrnRow").hidden=!on;if(!on)$("sNrn").value=""}
+const invTries=()=>{try{return +ls.get("kyn-inv-tries")||0}catch(e){return 0}};
 async function sha(t){return b64u.to(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("kyn-test|"+t))))}
 function genCode(){const r=crypto.getRandomValues(new Uint32Array(11));const x=[...r].map(v=>AL[v%31]).join("");let t=0;for(let i=0;i<11;i++)t+=(i+1)*AL.indexOf(x[i]);const f=x+AL[t%31];return `KYN-${f.slice(0,4)}-${f.slice(4,8)}-${f.slice(8)}`}
 /* test-mode registry: pool of codes + hashed NRNs only */
@@ -960,6 +983,9 @@ async function api(path,body){
   if(path==="enrol/claim"){const h=await sha(nrnDigits(body.nrn));if(r.nrn[h])throw Object.assign(new Error("exists"),{code:"exists"});
     const code=r.pool.shift()||genCode();r.nrn[h]={code,role:body.role,familyOf:body.familyOf||null,at:new Date().toISOString()};simSave(r);return {code,plan:body.plan||"TriSecure",tier:"basic"}}
   if(path==="activated"){r.act[body.code]=body.at;simSave(r);return {ok:true}}
+  if(path==="invite/redeem"){r.inv=r.inv||{};const h=await sha(nrnDigits(body.nrn));
+    if(r.inv[body.code]&&r.inv[body.code]!==h)throw Object.assign(new Error("mismatch"),{code:"mismatch"});
+    r.inv[body.code]=h;simSave(r);return {code:body.code,plan:"TriSecure",tier:"basic"}}
   throw new Error("unknown")}
 /* outbox: activation notices wait here until the registry confirms */
 const outbox=()=>{try{return JSON.parse(ls.get("kyn-outbox"))||[]}catch(e){return []}};
@@ -985,9 +1011,10 @@ function initEnrol(){
   const qc=(q.get("code")||"").trim().toUpperCase();
   if(CLIENT&&qc){const c=qc.startsWith("KYN-")?qc:"KYN-"+qc;
     if(codeOK(c)){$("sCode").value=c;$("eCode").textContent=c;$("eDone").hidden=false;$("sCode").readOnly=true;
+      INV_V=(q.get("v")||"").toLowerCase().replace(/[^0-9a-f]/g,"").slice(0,4);needNrn(!!(KYN_API||INV_V));
       $("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;
       document.querySelector("#view-setup .card h2").textContent="Welcome back: finish your KYN Passport";
-      document.querySelector("#view-setup .card .sub").textContent="Your number has been checked and your passport code is filled in. Now add your details, choose a PIN and tap Save. Everything stays on this phone, encrypted.";
+      document.querySelector("#view-setup .card .sub").textContent=INV_NEED?"Your passport code is filled in. Enter your National Registration Number to confirm it's yours, add your details, choose a PIN and tap Save. Your NRN is only used for this check and is not stored on this phone.":"Your number has been checked and your passport code is filled in. Now add your details, choose a PIN and tap Save. Everything stays on this phone, encrypted.";
       $("eMsg").textContent="Your code from KYN is filled in.";}
     else{$("eMsg").textContent="The code in your link looks mistyped. Please ask the KYN Representative to send it again, or type it in with I already have a code.";}}
   $("testNote").textContent=KYN_API?"":"Test mode: codes come from a pretend registry on this device. Test NRN 800314-0123 works once; press Check again to see the duplicate message.";
@@ -1001,11 +1028,12 @@ $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textCon
   $("eGo").disabled=true;m.textContent="Checking the KYN registry…";
   try{const r=await api("enrol/claim",{nrn:nrnDigits($("eNrn").value),role:"main",plan:$("sPlan").value});
     $("sCode").value=r.code;$("eCode").textContent=r.code;$("eDone").hidden=false;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;
-    $("sCode").readOnly=true;$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eNrn").value="";
+    $("sCode").readOnly=true;needNrn(false);$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eNrn").value="";
     m.textContent="Your code is reserved for you. Now finish your passport below.";}
   catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or call 230-6120 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible plan. Please call 230-6120 or email passports@kynpharmacy.com.":"We couldn't reach the KYN registry. Check your internet and try again."}
   $("eGo").disabled=false};
-$("eHave").onclick=()=>{$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;$("sCode").focus()};
+$("eHave").onclick=()=>{$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;INV_V="";needNrn(!!KYN_API||!CLIENT);$("sCode").focus()};
+$("sNrn").addEventListener("input",e=>{e.target.value=nrnFmt(e.target.value)});
 
 /* ---------- family pack ---------- */
 let childPending=null;

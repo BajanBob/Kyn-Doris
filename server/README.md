@@ -9,4 +9,22 @@ The live registry the app talks to: it checks NRNs, hands out codes and records 
 5. Load eligibility: the insurer runs `tools/hash-eligibility.js` with the same `KYN_NRN_KEY` and imports the result into `KynEligible`. No NRN leaves their computer.
 6. In the app (`www/index.html`) set `KYN_API` to `https://<your-site>/_functions`, then run `npx cap sync` and rebuild.
 
+## Sending codes with Names Miner (invitations)
+
+Use this to send each TriSecure member their own passport code by SMS, WhatsApp or email. The code only opens with that person's National Registration Number.
+
+1. In `KynCodes`, add the fields `policy` (text), `invitedAt` (date), `expiresAt` (date) and `tries` (number).
+2. On a trusted office computer, run:
+   `KYN_NRN_KEY=<same secret> node tools/make-invitations.js --applications trisecure.csv --registry registry.csv`
+   It matches the TriSecure applications to the registry by NRN and writes four files to `invites/`:
+   - `KynCodes-invites.csv` → import into `KynCodes` (status `invited`, NRN stored only as a keyed hash)
+   - `KynEligible-invites.csv` → import into `KynEligible`
+   - `NamesMiner-send.csv` → load into Names Miner (name, phone, email, code, link; **no NRNs**)
+   - `problems.csv` → people not sent a code: NRN not in the registry, duplicate NRN, wrong length, or no phone or email
+   Options: `--days 14` (code expiry), `--link https://www.kynpharmacy.com/join`, `--id-length 10`.
+3. In Names Miner, choose **Load invitation list** and pick `NamesMiner-send.csv`. Write the message with `{name}`, `{code}` and `{link}`, then send. The good-neighbour limits apply as usual.
+4. The person taps their link, enters their NRN, adds their details and a PIN. The registry (`invite/redeem`) accepts the code only with the NRN it was issued for. Five wrong NRNs lock the code (status `void`), and expired codes are refused.
+
+Offline mode (no `KYN_API`): the link also carries a short check value (`v`), so the app still refuses a wrong NRN. A live registry is the stronger check, because only it can lock a code after wrong tries across phones. Delete `trisecure.csv`, `registry.csv` and the `invites/` folder after use.
+
 Test with the app in test mode first (empty `KYN_API`), then against the live site with one staff member's NRN.

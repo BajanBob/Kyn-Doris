@@ -3,6 +3,7 @@
  *
  * Endpoints (POST, JSON), served at https://<your-site>/_functions/<name>:
  *   enrol/claim  {nrn, role, plan, familyOf?}  -> {code, plan, tier}
+ *   invite/redeem {code, nrn}                  -> {code, plan, tier}   (codes sent by Names Miner)
  *   activated    {code, tier, plan, role, familyOf?, at, app} -> {ok:true}
  *   stats        (header X-KYN-Admin: <admin key>) -> counts for the dashboard
  *
@@ -14,13 +15,16 @@
  *  - No health readings ever reach this server.
  *
  * Wix CMS collections (create these, permissions: Admin only):
- *   KynCodes     code (text, unique), status (available|assigned|activated|void),
- *                nrnHash, role, familyOf, plan, tier, assignedAt, activatedAt, app
+ *   KynCodes     code (text, unique), status (available|invited|assigned|activated|void),
+ *                nrnHash, role, familyOf, plan, tier, policy, invitedAt, expiresAt, tries (number),
+ *                assignedAt, activatedAt, app
  *   KynEligible  nrnHash (text, unique), plan, tier, policy
  *   KynRate      key (text), count (number), windowStart (date)
  *
  * Load KynCodes from the KYN Passport Registry CSV (code column), status = available.
  * Load KynEligible with tools/hash-eligibility.js (the insurer's member list).
+ * Invitations: tools/make-invitations.js writes KynCodes rows with status "invited", each
+ * already tied to one person's NRN hash, plus the send list for Names Miner.
  */
 import { ok, badRequest, forbidden, serverError, response } from 'wix-http-functions';
 import wixData from 'wix-data';
@@ -59,6 +63,39 @@ async function limited(key, max) {
 
 export function options_enrol(request) { return response({ status: 204, headers: CORS }); }
 export function options_activated(request) { return response({ status: 204, headers: CORS }); }
+export function options_invite(request) { return response({ status: 204, headers: CORS }); }
+
+function sameHash(a, b) {
+  const x = Buffer.from(String(a || ''), 'utf8'), y = Buffer.from(String(b || ''), 'utf8');
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+/* POST /_functions/invite/redeem : a code sent by Names Miner only opens with its own NRN */
+export async function post_invite(request) {
+  try {
+    if (request.path[0] !== 'redeem') return out(badRequest, { error: 'unknown' });
+    const b = await body(request);
+    const code = String(b && b.code || '').trim().toUpperCase();
+    const nrn = String(b && b.nrn || '').replace(/\D/g, '');
+    if (!codeOK(code)) return out(badRequest, { error: 'bad code', code: 'bad_code' });
+    if (nrn.length !== 10) return out(badRequest, { error: 'NRN must have 10 digits', code: 'bad_nrn' });
+    const ip = (request.headers['x-forwarded-for'] || 'ip').split(',')[0];
+    if (await limited('ip:' + ip, 20) || await limited('code:' + code, 5)) return out(forbidden, { error: 'Too many tries. Please call 230-6120.', code: 'rate' });
+
+    const c = (await wixData.query('KynCodes').eq('code', code).limit(1).find(OPT)).items[0];
+    if (!c || !['invited', 'assigned'].includes(c.status)) {
+      return out(forbidden, { error: c && c.status === 'activated' ? 'activated' : 'bad_code', code: c && c.status === 'activated' ? 'activated' : 'bad_code' });
+    }
+    if (c.status === 'invited' && c.expiresAt && new Date(c.expiresAt).getTime() < Date.now()) return out(forbidden, { error: 'expired', code: 'expired' });
+    if (!sameHash(c.nrnHash, await nrnHash(nrn))) {
+      const tries = (c.tries || 0) + 1;
+      await wixData.update('KynCodes', { ...c, tries, status: tries >= 5 ? 'void' : c.status }, OPT);
+      return out(forbidden, { error: 'mismatch', code: tries >= 5 ? 'locked' : 'mismatch' });
+    }
+    if (c.status === 'invited') await wixData.update('KynCodes', { ...c, status: 'assigned', assignedAt: new Date(), tries: 0 }, OPT);
+    return out(ok, { code: c.code, plan: c.plan, tier: c.tier });
+  } catch (e) { console.error(e); return out(serverError, { error: 'server' }); }
+}
 
 /* POST /_functions/enrol/claim */
 export async function post_enrol(request) {
@@ -117,8 +154,9 @@ export async function post_stats(request) {
   const key = await getSecret('KYN_ADMIN_KEY');
   if (request.headers['x-kyn-admin'] !== key) return out(forbidden, { error: 'no' });
   const count = s => wixData.query('KynCodes').eq('status', s).count(OPT);
-  const [available, assigned, activated] = await Promise.all([count('available'), count('assigned'), count('activated')]);
+  const [available, invited, assigned, activated] = await Promise.all([count('available'), count('invited'), count('assigned'), count('activated')]);
   const since = new Date(Date.now() - 48 * 3600e3);
   const overdue = await wixData.query('KynCodes').eq('status', 'assigned').lt('assignedAt', since).count(OPT);
-  return out(ok, { available, assigned, activated, overdue48h: overdue });
+  const expired = await wixData.query('KynCodes').eq('status', 'invited').lt('expiresAt', new Date()).count(OPT);
+  return out(ok, { available, invited, invitedExpired: expired, assigned, activated, overdue48h: overdue });
 }
