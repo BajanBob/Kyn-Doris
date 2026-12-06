@@ -67,9 +67,50 @@ jobs:
           name: ios-ipa
           path: KYN-Health-Passport-unsigned.ipa
 
+  windows:
+    name: Windows desktop app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build portable exe and desktop zip
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          cp -r ../www ./www
+          npm install --no-audit --no-fund
+          npx electron-builder --win portable zip --x64 --publish never
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.zip
+
+  pages:
+    name: Sign-up web app (GitHub Pages)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - uses: actions/deploy-pages@v4
+
   release:
     name: Publish client pre-release
-    needs: [android, ios]
+    needs: [android, ios, windows]
     if: always() && needs.android.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -78,20 +119,24 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - name: Name the files and build the member packs
+      - name: Name the files and build the member pack
         run: |
-          V=1.1.0-pre2
+          V=1.1.0-pre3
+          ls -la out
           mkdir -p dist pack
           cp out/KYN-Health-Passport-test.apk dist/KYN-Health-Passport-$V.apk
           if [ -f out/KYN-Health-Passport-unsigned.ipa ]; then
             cp out/KYN-Health-Passport-unsigned.ipa dist/KYN-Health-Passport-$V-iPhone-iPad-unsigned.ipa
             (cd dist && zip -q KYN-Health-Passport-$V-iPhone-iPad-unsigned-ipa.zip KYN-Health-Passport-$V-iPhone-iPad-unsigned.ipa)
+            cp dist/KYN-Health-Passport-$V-iPhone-iPad-unsigned-ipa.zip pack/
           fi
+          for f in out/*Windows*; do [ -f "$f" ] && cp "$f" dist/ && cp "$f" pack/; done
           cp client/*.pdf dist/
           cp dist/KYN-Health-Passport-$V.apk client/*.pdf client/How_to_install.txt pack/
           (cd pack && zip -q ../dist/KYN-Health-Passport-$V-TriSecure-Member-Pack.zip *)
           git archive --format=zip -o dist/KYN-Health-Passport-$V-Android-project.zip HEAD android www capacitor.config.json package.json package-lock.json assets
           git archive --format=zip -o dist/KYN-Health-Passport-$V-iPhone-iPad-project.zip HEAD ios www capacitor.config.json package.json package-lock.json assets
+          git archive --format=zip -o dist/KYN-Health-Passport-$V-Windows-project.zip HEAD desktop www
           ls -la dist
       - name: Replace the "test-latest" release
         env:
@@ -100,5 +145,5 @@ jobs:
         run: |
           gh release delete test-latest --yes --cleanup-tag || true
           gh release create test-latest dist/* --prerelease \
-            --title "KYN Health Passport 1.1.0-pre2 for TriSecure members ($(date -u +%Y-%m-%d))" \
-            --notes "TriSecure members: sign up for your KYN Health Passport. ANDROID PHONES AND TABLETS: download KYN-Health-Passport-1.1.0-pre2.apk on your phone and open it; allow Install unknown apps once. Then enter the passport code from your welcome message, choose a 6-digit PIN and write down your recovery code. iPHONE AND iPAD: the app is delivered through Apple TestFlight; you will receive an email invitation. The .ipa here is unsigned and is for re-signing only. The member pack zip holds the Android app, the How to Enrol and FAQ, the How-To Guide and the TriSecure KYN Health Passport deck. All KYN Passports must be activated within 48 hours. Help: KYN Representative, 230-6120, passports@kynpharmacy.com. Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511."
+            --title "KYN Health Passport 1.1.0-pre3 for TriSecure members ($(date -u +%Y-%m-%d))" \
+            --notes-file client/How_to_install.txt

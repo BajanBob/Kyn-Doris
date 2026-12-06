@@ -1,13 +1,32 @@
-KYN HEALTH PASSPORT with Nurse Doris - version 1.1.0-pre2 (6 December 2026)
+KYN HEALTH PASSPORT with Nurse Doris - version 1.1.0-pre3
+A TriSecure member benefit, at no cost to you.
 
-ANDROID PHONES AND TABLETS
-1. Copy KYN-Health-Passport-1.1.0-pre2.apk to the phone (or open it from WhatsApp or email).
-2. Tap it. If Android asks, allow "Install unknown apps" for that app once.
-3. Open KYN Health Passport and enter the passport code from your welcome message.
+SIGN UP ON YOUR PHONE (Android or iPhone)
+1. Open the sign-up link from KYN on your phone.
+2. Enter your 10-digit National Registration Number and tap Check my number.
+3. Tap Send to KYN on WhatsApp. The KYN Representative checks your number
+   and replies on WhatsApp with your own sign-up link.
+4. Tap that link. Your passport code is filled in for you.
+5. Add your name and date of birth, choose a 6-digit PIN, read the important
+   health information and tap Save. Write down your recovery code.
+6. Add the passport to your Home Screen when the app asks, and open it from
+   there from now on.
+Optional: add up to two Health Trustees under Passport > Health Trustees.
+
+ANDROID APP (instead of the link)
+1. Copy KYN-Health-Passport-1.1.0-pre3.apk to the phone, or open it from WhatsApp or email.
+2. Tap it. If Android asks, allow "Install unknown apps" once.
+3. Open KYN Health Passport and follow steps 2 to 5 above.
 
 iPHONE AND iPAD
-The iPhone and iPad app is delivered through Apple TestFlight. You will receive an
-email invitation from Apple; follow it to install TestFlight and then KYN Health Passport.
+Use the sign-up link in Safari (steps 1 to 6 above). The .ipa file in this pack
+is for KYN's TestFlight set-up only and cannot be installed by tapping it.
+
+WINDOWS PC
+Run KYN-Health-Passport-1.1.0-pre3-Windows.exe (no install needed), or unzip
+KYN-Health-Passport-1.1.0-pre3-Windows-desktop.zip and run KYN Health Passport.exe.
+If Windows shows "Windows protected your PC", choose More info, then Run anyway.
+Your readings stay on that computer, encrypted.
 
 All KYN Passports must be activated within 48 hours.
 Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511.

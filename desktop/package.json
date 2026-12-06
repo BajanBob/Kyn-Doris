@@ -1,0 +1,26 @@
+{
+  "name": "kyn-health-passport",
+  "productName": "KYN Health Passport",
+  "version": "1.1.0-pre3",
+  "description": "KYN Health Passport with Nurse Doris",
+  "author": "KYN Pharmacy",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable zip --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "bb.kyn.passport",
+    "productName": "KYN Health Passport",
+    "files": ["main.js", "www/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "icon": "build/icon.ico" },
+    "portable": { "artifactName": "KYN-Health-Passport-${version}-Windows.exe" },
+    "zip": { "artifactName": "KYN-Health-Passport-${version}-Windows-desktop.${ext}" }
+  }
+}

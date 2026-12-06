@@ -6,6 +6,11 @@
 <title>KYN Health Passport</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1e7a46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KYN Passport">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
 <script src="qrcode.min.js"></script>
 <style>
@@ -197,6 +202,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:12px;font-size:.84rem;color:var(--muted);text-align:center}
 .trlog{list-style:none;margin:0;padding:0;font-size:.76rem;color:var(--muted)}
 .trlog li{padding:4px 0;border-top:1px solid var(--line)}
+.joinbox{display:block;background:#eaf5ee;border:1px solid #bfe0cb;border-radius:14px;padding:14px 16px;margin:12px 0;color:#14532d;line-height:1.45}.joinbox[hidden]{display:none}.joinbox b{display:block;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -229,7 +235,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <label>National Registration Number<input id="eNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000" value="800314-0123"></label>
           <button class="btn" type="submit" id="eGo">Check and get my code</button>
         </form>
+        <div class="joinbox" id="eHome" hidden><b>Keep your passport on this phone</b><br><span id="eHomeTxt"></span></div>
         <p class="msg" id="eMsg" role="status"></p>
+        <div class="joinbox" id="eWa" hidden><b>Last step for today: send your number to KYN</b><br>Tap the button to send your National Registration Number to the KYN Representative on WhatsApp. They will check it and reply with your own sign-up link. Tap that link and you will come straight back here to finish your passport.<a class="btn" id="eWaBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">Send to KYN on WhatsApp</a></div>
         <div class="secure" id="eDone" hidden>Your passport code <i id="eCode"></i></div>
         <button class="btn alt" type="button" id="eHave" style="width:100%">I already have a code</button>
         <p class="note testonly" id="testNote"></p>
@@ -645,7 +653,9 @@ const SAMPLE=()=>[
   {m:"chol",a:5.3,d:"2026-10-12",src:"Lab (Bluetooth)",note:""},
   {m:"spo2",a:98,d:"2026-10-19",src:"KYN Pharmacy (Bluetooth)",note:""}
 ];
-const CLIENT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||new URLSearchParams(location.search).get("client")==="1";
+const HOSTED=/(^|\.)kynpharmacy\.com$|\.github\.io$/i.test(location.hostname);
+const CLIENT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||HOSTED||!!window.kynDesktop||new URLSearchParams(location.search).get("client")==="1";
+const KYN_WA="12462306120";
 if(CLIENT)document.documentElement.classList.add("client");
 const TODAY=CLIENT?new Date():new Date("2026-11-26T12:00:00");
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -931,7 +941,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    a pretend registry on this device, clearly labelled.
    ===================================================================== */
 const KYN_API="";
-const APP_VERSION="1.1.0-pre2";
+const APP_VERSION="1.1.0-pre3";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -969,15 +979,25 @@ function renderWho(){const p=profiles();$("whoRow").hidden=p.length<2;$("whoSel"
 function initEnrol(){
   const q=new URLSearchParams(location.search);const plan=q.get("plan");if(plan&&[...$("sPlan").options].some(o=>o.value===plan))$("sPlan").value=plan;
   if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","sCode"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";}
-  if(CLIENT&&!KYN_API){$("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;$("sCode").readOnly=false;
-    document.querySelector("#view-setup .card h2").textContent="Create your KYN Passport";
-    document.querySelector("#view-setup .card .sub").textContent="Enter the passport code from your welcome message or letter. Your details stay on this phone and are encrypted when you tap Save.";
-    $("fmCodeRow").hidden=false;$("fmNrnRow").hidden=true;}
+  if(CLIENT&&!KYN_API){$("fmCodeRow").hidden=false;$("fmNrnRow").hidden=true;
+    document.querySelector("#view-setup .card .sub").textContent="Step 1: enter your 10-digit National Registration Number. KYN checks it against your TriSecure plan and sends you your own passport code. Your NRN is not stored on this phone.";
+    $("eGo").textContent="Check my number";}
+  const qc=(q.get("code")||"").trim().toUpperCase();
+  if(CLIENT&&qc){const c=qc.startsWith("KYN-")?qc:"KYN-"+qc;
+    if(codeOK(c)){$("sCode").value=c;$("eCode").textContent=c;$("eDone").hidden=false;$("sCode").readOnly=true;
+      $("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;
+      document.querySelector("#view-setup .card h2").textContent="Welcome back: finish your KYN Passport";
+      document.querySelector("#view-setup .card .sub").textContent="Your number has been checked and your passport code is filled in. Now add your details, choose a PIN and tap Save. Everything stays on this phone, encrypted.";
+      $("eMsg").textContent="Your code from KYN is filled in.";}
+    else{$("eMsg").textContent="The code in your link looks mistyped. Please ask the KYN Representative to send it again, or type it in with I already have a code.";}}
   $("testNote").textContent=KYN_API?"":"Test mode: codes come from a pretend registry on this device. Test NRN 800314-0123 works once; press Check again to see the duplicate message.";
 }
 $("eNrn").addEventListener("input",e=>{const c=e.target.selectionStart,f=nrnFmt(e.target.value);e.target.value=f});
 $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textContent="";
   if(!nrnOK($("eNrn").value)){m.textContent="Your National Registration Number has 10 digits.";return}
+  if(CLIENT&&!KYN_API){const t=`KYN Health Passport sign-up\nNational Registration Number: ${nrnFmt($("eNrn").value)}\nPlan: ${$("sPlan").value}\nPlease check my number and send me my passport link.`;
+    $("eWaBtn").href=`https://wa.me/${KYN_WA}?text=${encodeURIComponent(t)}`;$("eWa").hidden=false;$("enrolForm").hidden=true;$("eNrn").value="";
+    m.textContent="";try{ls.set("kyn-join-sent",new Date().toISOString())}catch(e){}return}
   $("eGo").disabled=true;m.textContent="Checking the KYN registry…";
   try{const r=await api("enrol/claim",{nrn:nrnDigits($("eNrn").value),role:"main",plan:$("sPlan").value});
     $("sCode").value=r.code;$("eCode").textContent=r.code;$("eDone").hidden=false;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;
@@ -1347,5 +1367,8 @@ if(!profiles().length&&ls.get("kyn-vault"))addProfile("kyn-vault","My passport")
 if(profiles().length){VK=profiles()[0].vk;show("lock");renderWho()}else show("setup");
 initEnrol();flushOutbox();window.addEventListener("online",flushOutbox);document.addEventListener("visibilitychange",()=>{if(!document.hidden)flushOutbox()});
 </script>
+<script>if(HOSTED&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone)){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+document.getElementById("eHomeTxt").textContent=ios?"In Safari, tap the Share button, then Add to Home Screen. Open KYN Passport from your Home Screen from now on.":"Tap the browser menu (⋮), then Add to Home screen or Install app. Open KYN Passport from your Home Screen from now on.";document.getElementById("eHome").hidden=false}
+if(HOSTED&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
