@@ -92,22 +92,6 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.zip
 
-  pages:
-    name: Sign-up web app (GitHub Pages)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: www
-      - uses: actions/deploy-pages@v4
-
   release:
     name: Publish client pre-release
     needs: [android, ios, windows]
@@ -137,6 +121,9 @@ jobs:
           git archive --format=zip -o dist/KYN-Health-Passport-$V-Android-project.zip HEAD android www capacitor.config.json package.json package-lock.json assets
           git archive --format=zip -o dist/KYN-Health-Passport-$V-iPhone-iPad-project.zip HEAD ios www capacitor.config.json package.json package-lock.json assets
           git archive --format=zip -o dist/KYN-Health-Passport-$V-Windows-project.zip HEAD desktop www
+          mkdir -p site/passport site/downloads
+          cp -r website/. site/ && cp -r www/. site/passport/ && cp dist/KYN-Health-Passport-$V.apk site/downloads/KYN-Health-Passport.apk
+          (cd site && zip -qr ../dist/kynpharmacy.com-website-$V.zip . -x '.git*')
           ls -la dist
       - name: Replace the "test-latest" release
         env:

@@ -1,0 +1,22 @@
+# KYN Pharmacy website: www.kynpharmacy.com
+Options -Indexes
+RewriteEngine On
+
+# Always use https://www.kynpharmacy.com (the passport needs a secure page)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.kynpharmacy.com/$1 [R=301,L]
+
+# Short sign-up link: www.kynpharmacy.com/join  (keeps ?code=... from KYN's reply)
+RewriteRule ^join/?$ /passport/ [R=302,L,QSA]
+
+AddType application/manifest+json .webmanifest
+AddType application/vnd.android.package-archive .apk
+
+<IfModule mod_headers.c>
+  <FilesMatch "(sw\.js|index\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+</IfModule>

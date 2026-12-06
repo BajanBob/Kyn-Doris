@@ -2,7 +2,8 @@ KYN HEALTH PASSPORT with Nurse Doris - version 1.1.0-pre3
 A TriSecure member benefit, at no cost to you.
 
 SIGN UP ON YOUR PHONE (Android or iPhone)
-1. Open the sign-up link from KYN on your phone.
+1. On your phone, open www.kynpharmacy.com/join (or scan the QR code on
+   www.kynpharmacy.com) and tap Sign up on this phone.
 2. Enter your 10-digit National Registration Number and tap Check my number.
 3. Tap Send to KYN on WhatsApp. The KYN Representative checks your number
    and replies on WhatsApp with your own sign-up link.
@@ -19,7 +20,7 @@ ANDROID APP (instead of the link)
 3. Open KYN Health Passport and follow steps 2 to 5 above.
 
 iPHONE AND iPAD
-Use the sign-up link in Safari (steps 1 to 6 above). The .ipa file in this pack
+Open www.kynpharmacy.com/join in Safari (steps 1 to 6 above). The .ipa file in this pack
 is for KYN's TestFlight set-up only and cannot be installed by tapping it.
 
 WINDOWS PC
