@@ -1,0 +1,6 @@
+# KYN registry API: /api/check, /api/enrol/claim, /api/activated, /api/invite/redeem -> index.php
+Options -Indexes
+RewriteEngine On
+RewriteRule ^lib\.php$ - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.+)$ index.php?p=$1 [L,QSA]

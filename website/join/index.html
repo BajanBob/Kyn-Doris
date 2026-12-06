@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up · KYN Health Passport</title>
+<meta name="theme-color" content="#E8761C">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../passport/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500..700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<script src="../passport/qrcode.min.js"></script>
+<style>
+:root{--ink:#2A1A0E;--soft:#5A4636;--cream:#FBF6EE;--orange:#E8761C;--orange-d:#A64B05;--card:#FFFDF9;--line:#E5D6C0;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2{font-family:'Rubik',Arial,sans-serif;margin:0;line-height:1.15}
+header{background:var(--ink);color:var(--cream)}
+header .in{max-width:620px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header a{color:var(--cream);text-decoration:none;font-family:'Rubik',Arial,sans-serif;font-weight:700}
+header small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F0A35E}
+main{max-width:620px;margin:0 auto;padding:22px 20px 40px}
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--orange)}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 6px 22px rgba(42,26,14,.08)}
+h1{font-size:28px;margin-bottom:8px}
+.sub{color:var(--soft);margin:0 0 18px}
+.dev{display:grid;gap:12px}
+.dev button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-weight:700;font-size:20px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer}
+.dev button:hover,.dev button:focus-visible{border-color:var(--orange);outline:none}
+.dev svg{flex:none;width:34px;height:34px}
+.dev small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:0 0 14px}
+input{font:inherit;font-size:24px;letter-spacing:.06em;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+input:focus{border-color:var(--orange);outline:none}
+.btn{display:block;width:100%;text-align:center;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:20px;border:0;border-radius:999px;padding:16px 20px;background:var(--orange);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.dark{background:var(--ink);color:var(--cream)}
+.btn.ghost{background:none;color:var(--orange-d);text-decoration:underline;font-size:17px;padding:10px}
+.btn:disabled{opacity:.6}
+.msg{min-height:1.5em;font-weight:700;color:var(--red);margin:6px 0 12px}
+.msg.ok{color:#1E6B3A}
+.note{font-size:15px;color:var(--soft);margin:14px 0 0}
+.box{background:#EAF5EE;border:1px solid #BFE0CB;color:#14532D;border-radius:14px;padding:14px 16px;margin:14px 0;font-size:16px}
+.box .t{display:block;font-weight:700}
+.red{background:#FBE3E0;border-left:8px solid var(--red);color:#8A1C15;border-radius:12px;padding:12px 16px;font-weight:700;margin:16px 0 0}
+.qr{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.qr p{margin:0;font-size:15px;color:var(--soft);text-align:center}
+ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="tel:+12462306120">230-6120</a></div></header>
+<main>
+  <div class="steps" aria-hidden="true"><i id="s1" class="on"></i><i id="s2"></i><i id="s3"></i></div>
+
+  <!-- 1. device -->
+  <section class="card" id="pDevice">
+    <h1>Which device will keep your passport?</h1>
+    <p class="sub">Your passport and readings are kept only on the device you choose.</p>
+    <div class="dev">
+      <button type="button" data-d="ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/></svg><span>iPhone or iPad<small>Works in Safari, no download</small></span></button>
+      <button type="button" data-d="android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="18.5" r="1"/></svg><span>Android phone or tablet<small>In Chrome, or the KYN app</small></span></button>
+      <button type="button" data-d="windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Windows PC<small>The KYN program, or in this browser</small></span></button>
+    </div>
+  </section>
+
+  <!-- 2. NRN twice -->
+  <section class="card" id="pNrn" hidden>
+    <h1>Your National Registration Number</h1>
+    <p class="sub">Type it twice so we know it's right. The KYN registry checks it straight away.</p>
+    <form id="fNrn" autocomplete="off">
+      <label>National Registration Number<input id="n1" inputmode="numeric" maxlength="11" placeholder="000000-0000" autocomplete="off"></label>
+      <label>Type it again<input id="n2" inputmode="numeric" maxlength="11" placeholder="000000-0000" autocomplete="off"></label>
+      <p class="msg" id="nMsg" role="status"></p>
+      <button class="btn" id="nGo" type="submit">Check my number</button>
+    </form>
+    <button class="btn ghost" type="button" id="back">Choose a different device</button>
+    <p class="note">Your number is used only to check that you're a TriSecure member and have one passport. It is stored only in scrambled form.</p>
+  </section>
+
+  <!-- 3. device page -->
+  <section class="card" id="pGo" hidden>
+    <h1>Confirmed. Now make your passport</h1>
+    <div id="goIos" hidden>
+      <p class="sub">Tap Continue. You'll add your name, date of birth, height and weight, choose your PIN twice and tap Save.</p>
+      <a class="btn" id="aIos" href="#">Continue in Safari</a>
+      <div class="box"><span class="t">Then keep it on your Home Screen</span>In Safari tap the Share button, then <b>Add to Home Screen</b>. Open KYN Passport from there from now on.</div>
+    </div>
+    <div id="goAndroid" hidden>
+      <p class="sub">Tap Continue. You'll add your name, date of birth, height and weight, choose your PIN twice and tap Save.</p>
+      <a class="btn" id="aAndroid" href="#">Continue in Chrome</a>
+      <div class="box"><span class="t">Then keep it on your Home screen</span>Tap the menu (⋮), then <b>Add to Home screen</b> or <b>Install app</b>.</div>
+      <a class="btn ghost" href="../downloads/KYN-Health-Passport.apk" download>Or download the Android app</a>
+      <p class="note">With the app: open it, enter your National Registration Number twice again, then carry on. If Android asks, allow “Install unknown apps” once.</p>
+    </div>
+    <div id="goWindows" hidden>
+      <p class="sub">Download the KYN program and run it (no installation needed). If Windows says it protected your PC, choose More info, then Run anyway. In the program, enter your National Registration Number twice again, then carry on.</p>
+      <a class="btn dark" href="https://github.com/BajanBob/Kyn-Doris/releases/download/test-latest/KYN-Health-Passport-Windows.exe">Download for Windows</a>
+      <a class="btn ghost" id="aWindows" href="#">Or continue in this browser</a>
+    </div>
+    <div class="red">Remember: write down your passport code and recovery code when the app shows them. All KYN Passports must be activated within 48 hours.</div>
+    <div class="qr" id="qrBox"><div id="qr"></div><p id="qrTxt">Not on that device right now? Scan this with it to carry on there. This link works for 7 days.</p></div>
+  </section>
+
+  <p class="note" style="text-align:center">Help: KYN Representative · <a href="tel:+12462306120">230-6120</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a></p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const API="/api";
+let device="";
+const fmt=v=>{const d=String(v).replace(/\D/g,"").slice(0,10);return d.length>6?d.slice(0,6)+"-"+d.slice(6):d};
+const digits=v=>String(v).replace(/\D/g,"");
+function stepTo(n){["pDevice","pNrn","pGo"].forEach((id,i)=>$(id).hidden=i!==n-1);[1,2,3].forEach(i=>$("s"+i).className=i<=n?"on":"");window.scrollTo(0,0)}
+document.querySelectorAll(".dev button").forEach(b=>b.onclick=()=>{device=b.dataset.d;stepTo(2);setTimeout(()=>$("n1").focus(),50)});
+$("back").onclick=()=>stepTo(1);
+["n1","n2"].forEach(id=>$(id).addEventListener("input",e=>e.target.value=fmt(e.target.value)));
+$("fNrn").onsubmit=async e=>{e.preventDefault();const m=$("nMsg");m.className="msg";m.textContent="";
+  const a=digits($("n1").value),b=digits($("n2").value);
+  if(a.length!==10){m.textContent="A National Registration Number has 10 digits.";return}
+  if(a!==b){m.textContent="The two numbers don't match. Please type it again.";$("n2").value="";$("n2").focus();return}
+  $("nGo").disabled=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
+  try{const r=await fetch(API+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:a})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){m.className="msg";m.textContent=j.code==="exists"?"This number already has a KYN Passport. Moving to a new phone? Open the app on your old phone: Passport › Security › Move to a new phone. Or call 230-6120.":j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
+    $("n1").value="";$("n2").value="";showGo(j.token)}
+  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 230-6120."}
+  $("nGo").disabled=false};
+function showGo(token){
+  const link=location.origin+"/passport/?t="+encodeURIComponent(token);
+  ["goIos","goAndroid","goWindows"].forEach(id=>$(id).hidden=true);
+  if(device==="ios"){$("goIos").hidden=false;$("aIos").href=link}
+  else if(device==="android"){$("goAndroid").hidden=false;$("aAndroid").href=link}
+  else{$("goWindows").hidden=false;$("aWindows").href=link}
+  const q=$("qr");q.innerHTML="";
+  if(window.QRCode&&device!=="windows"){try{new QRCode(q,{text:link,width:170,height:170,colorDark:"#2A1A0E",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  $("qrBox").hidden=device==="windows";
+  stepTo(3)}
+// Preselect nothing: the person chooses. Personal links from KYN (…/join?code=) go straight to the passport.
+</script>
+</body>
+</html>

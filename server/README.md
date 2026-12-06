@@ -28,3 +28,12 @@ Use this to send each TriSecure member their own passport code by SMS, WhatsApp 
 Offline mode (no `KYN_API`): the link also carries a short check value (`v`), so the app still refuses a wrong NRN. A live registry is the stronger check, because only it can lock a code after wrong tries across phones. Delete `trisecure.csv`, `registry.csv` and the `invites/` folder after use.
 
 Test with the app in test mode first (empty `KYN_API`), then against the live site with one staff member's NRN.
+
+## The instant registry on www.kynpharmacy.com (PHP, Namecheap)
+
+The website zip carries the registry itself in `api/`: no Wix needed. It runs on the Namecheap cPanel hosting with PHP 8.1 or newer and SQLite (both standard there).
+
+- `api/index.php`: `check` (NRN, typed twice in the app), `enrol/claim` (the passport code is made when the person taps Save), `activated`, `invite/redeem`.
+- `api/admin.php`: the office page. First visit sets the password. Shows sign-ups, loads TriSecure's eligibility list (column `nrn`, optional `tier`, `policy`; or the hashed file from `tools/hash-eligibility.js`), loads `KynCodes-invites.csv` from `tools/make-invitations.js`, downloads registrations, and voids a code so someone can sign up again.
+- Data lives in `~/kyn-data/` (outside `public_html`): `registry.sqlite` and `config.php` with the NRN key. NRNs are stored only as HMAC-SHA256 with that key, plus the last 4 digits for phone support. Back up `~/kyn-data/` regularly.
+- Until an eligibility list is loaded, anyone with a valid NRN can sign up. Load TriSecure's list to allow members only.

@@ -7,8 +7,11 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^(.*)$ https://www.kynpharmacy.com/$1 [R=301,L]
 
-# Short sign-up link: www.kynpharmacy.com/join  (keeps ?code=... from KYN's reply)
+# Personal links from KYN (www.kynpharmacy.com/join?code=...) go straight to the passport.
+# www.kynpharmacy.com/join on its own opens the sign-up page: device, NRN twice, then the passport.
+RewriteCond %{QUERY_STRING} (^|&)code=
 RewriteRule ^join/?$ /passport/ [R=302,L,QSA]
+RewriteRule ^join$ /join/ [R=301,L]
 
 AddType application/manifest+json .webmanifest
 AddType application/vnd.android.package-archive .apk

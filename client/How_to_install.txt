@@ -1,26 +1,25 @@
 KYN HEALTH PASSPORT with Nurse Doris - version 1.1.0-pre3
 A TriSecure member benefit, at no cost to you.
 
-SIGN UP ON YOUR PHONE (Android or iPhone)
-1. On your phone, open www.kynpharmacy.com/join (or scan the QR code on
-   www.kynpharmacy.com) and tap Sign up on this phone.
-2. Enter your 10-digit National Registration Number and tap Check my number.
-3. Tap Send to KYN on WhatsApp. The KYN Representative checks your number
-   and replies on WhatsApp with your own sign-up link.
-4. Tap that link. Your passport code is filled in for you.
-5. Add your name and date of birth, choose a 6-digit PIN, read the important
-   health information and tap Save. Write down your recovery code.
-6. Add the passport to your Home Screen when the app asks, and open it from
-   there from now on.
+SIGN UP (about 3 minutes)
+1. Open www.kynpharmacy.com/join (or scan the QR code on www.kynpharmacy.com).
+2. Choose your device: iPhone or iPad, Android, or Windows PC.
+3. Enter your 10-digit National Registration Number, then type it again.
+   The KYN registry checks it straight away.
+4. Tap Continue. Add your name, date of birth, height and weight.
+5. Choose a 6-digit PIN and type it again, read the important health
+   information, and tap Save. Your details are saved only on your device.
+6. Your passport code and QR code appear. Write down the code and your
+   recovery code. Then add KYN Passport to your Home Screen.
 Optional: add up to two Health Trustees under Passport > Health Trustees.
 
 ANDROID APP (instead of the link)
 1. Copy KYN-Health-Passport-1.1.0-pre3.apk to the phone, or open it from WhatsApp or email.
 2. Tap it. If Android asks, allow "Install unknown apps" once.
-3. Open KYN Health Passport and follow steps 2 to 5 above.
+3. Open KYN Health Passport, enter your National Registration Number twice, and carry on from step 4 above.
 
 iPHONE AND iPAD
-Open www.kynpharmacy.com/join in Safari (steps 1 to 6 above). The .ipa file in this pack
+Open www.kynpharmacy.com/join in Safari and choose iPhone or iPad (steps above). The .ipa file in this pack
 is for KYN's TestFlight set-up only and cannot be installed by tapping it.
 
 WINDOWS PC

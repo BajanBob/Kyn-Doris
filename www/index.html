@@ -203,6 +203,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .trlog{list-style:none;margin:0;padding:0;font-size:.76rem;color:var(--muted)}
 .trlog li{padding:4px 0;border-top:1px solid var(--line)}
 .joinbox{display:block;background:#eaf5ee;border:1px solid #bfe0cb;border-radius:14px;padding:14px 16px;margin:12px 0;color:#14532d;line-height:1.45}.joinbox[hidden]{display:none}.joinbox b{display:block;margin-bottom:4px}
+.hwrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}#enrolForm{display:grid;gap:10px}
 </style>
 </head>
 <body>
@@ -231,9 +232,10 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <div class="card">
         <h2>Enrol for your KYN Passport</h2>
         <p class="sub">Enter your 10-digit National Registration Number. We check it against your health plan and give you your own passport code. Your NRN is checked by the KYN registry and is not stored on this phone.</p>
-        <form id="enrolForm" style="grid-template-columns:1fr auto;align-items:end">
-          <label>National Registration Number<input id="eNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000" value="800314-0123"></label>
-          <button class="btn" type="submit" id="eGo">Check and get my code</button>
+        <form id="enrolForm">
+          <label class="full">National Registration Number<input id="eNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000" value="800314-0123"></label>
+          <label class="full">Type it again to confirm<input id="eNrn2" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000" value="800314-0123"></label>
+          <button class="btn full" type="submit" id="eGo">Check my number</button>
         </form>
         <div class="joinbox" id="eHome" hidden><b>Keep your passport on this phone</b><br><span id="eHomeTxt"></span></div>
         <p class="msg" id="eMsg" role="status"></p>
@@ -242,22 +244,24 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <button class="btn alt" type="button" id="eHave" style="width:100%">I already have a code</button>
         <p class="note testonly" id="testNote"></p>
         <form id="setupForm" hidden>
-          <label class="full">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
+          <label class="full" id="sCodeRow">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
           <label class="full" id="sNrnRow" hidden>Your National Registration Number (to confirm this code is yours)<input id="sNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000"></label>
           <label class="full">Full name<input id="sName" value="Jane Doe" autocomplete="off"></label>
           <label>Sex<select id="sSex"><option value="Female">Female</option><option value="Male">Male</option></select></label>
           <label>Date of birth<input id="sDob" type="date" value="1980-03-14"></label>
-          <label>Choose 6-digit PIN<input id="sPin" type="password" inputmode="numeric" maxlength="6" value="246810"></label>
-          <label>Confirm PIN<input id="sPin2" type="password" inputmode="numeric" maxlength="6" value="246810"></label>
-          <label class="full">Health plan<select id="sPlan"><option>TriSecure</option><option>Agostini</option><option>Cardea Benefits Ltd</option></select></label>
-          <label>Tier<select id="sTier"><option value="basic">Basic</option><option value="plus">Plus</option></select></label>
           <label>Age<input id="sAge" readonly tabindex="-1"></label>
-          <label class="toggle full"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
-          <label class="full" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
+          <div class="full hwrow"><label>Height (feet)<input id="sFt" inputmode="numeric" maxlength="1" placeholder="5" value="5"></label><label>(inches)<input id="sIn" inputmode="numeric" maxlength="2" placeholder="6" value="5"></label><label>Weight (lb)<input id="sLb" inputmode="numeric" maxlength="3" placeholder="160" value="165"></label></div>
+          <label>Choose a 6-digit PIN (your password)<input id="sPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
+          <label>Type your PIN again<input id="sPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
+          <label class="full testonly">Health plan<select id="sPlan"><option>TriSecure</option><option>Agostini</option><option>Cardea Benefits Ltd</option></select></label>
+          <label class="testonly">Tier<select id="sTier"><option value="basic">Basic</option><option value="plus">Plus</option></select></label>
+          <label class="toggle full testonly"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
+          <label class="full testonly" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
           <label class="toggle full testonly"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
           <label class="toggle full"><input type="checkbox" id="sAgree"><span>I have read the <a href="#" id="sReadDisc">important health information</a>: Nurse Doris is not a doctor, and in an emergency I call 511.</span></label>
           <div class="full" id="sDisc" hidden></div>
-          <button class="btn full" type="submit" id="saveBtn">Save &amp; encrypt</button>
+          <div class="joinbox full"><b>Saved only on this device</b>Your details and readings are encrypted and kept only on this <span class="devword">phone</span>. KYN and TriSecure never receive them, and nothing leaves this <span class="devword">phone</span> unless you choose to share it. Your PIN is the key: nobody, not even KYN, can open your passport without it.</div>
+          <button class="btn full" type="submit" id="saveBtn">Save my passport</button>
         </form>
         <ul class="steps" id="saveSteps" hidden>
           <li data-k="key">Generate 256-bit key on this phone</li>
@@ -308,11 +312,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
     <div class="body hidden" id="view-recovery">
       <div class="card" style="text-align:center;align-items:center">
         <div class="lockico" aria-hidden="true">KEY</div>
+        <div id="recPassBox" hidden style="width:100%">
+          <h2>Your passport is ready</h2>
+          <p class="sub" style="margin:0 0 8px">Write down your passport code. Show the QR code at KYN Pharmacy; it is always in the app under Passport.</p>
+          <div id="recPass" style="font-family:var(--mono);font-size:1.35rem;letter-spacing:.06em;background:var(--ok-bg);border-radius:12px;padding:12px 16px;color:var(--ink)"></div>
+          <div id="recQr" style="display:flex;justify-content:center;margin:12px 0" aria-label="Your passport code as a QR code"></div>
+        </div>
         <h2>Write down your recovery code</h2>
         <p class="sub" style="margin:0">If you forget your PIN, this code is the only way back into your passport. Nobody else, not even KYN, can open it for you.</p>
         <div id="recCode" style="font-family:var(--mono);font-size:1.35rem;letter-spacing:.06em;background:var(--ok-bg);border-radius:12px;padding:14px 16px;color:var(--ink);overflow-wrap:anywhere"></div>
         <p class="note">Write it on paper and keep it somewhere safe, away from your phone. Don't screenshot it or send it to anyone.</p>
-        <label class="toggle"><input type="checkbox" id="recOk"> I have written down my recovery code</label>
+        <label class="toggle"><input type="checkbox" id="recOk"> <span id="recOkTxt">I have written down my recovery code</span></label>
         <button class="btn" type="button" id="recGo" disabled style="width:100%">Continue</button>
       </div>
     </div>
@@ -430,6 +440,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <dt>Sex</dt><dd class="pv" id="pSex">-</dd>
           <dt>Date of birth</dt><dd class="pv" id="pDob">-</dd>
           <dt>Age</dt><dd class="pv" id="pAge">-</dd>
+          <dt>Height</dt><dd class="pv" id="pHt">-</dd>
+          <dt>Weight</dt><dd class="pv" id="pWt">-</dd>
         </dl>
         <dl class="kv" style="border-top:1px solid var(--line);padding-top:8px">
           <dt>Passport code</dt><dd id="pCode">-</dd>
@@ -856,6 +868,7 @@ function renderPass(){
   $("daysLeft").textContent=left;$("codeTop").textContent=S.pass.code;$("memName").textContent=S.member.name;
   $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;$("tierTop").textContent=T.name;
   $("pName").textContent=S.member.name;$("pSex").textContent=S.member.sex;$("pDob").textContent=fmt(dob);$("pAge").textContent=ageOf(dob)+" years";
+  $("pHt").textContent=S.member.htIn?`${Math.floor(S.member.htIn/12)} ft ${S.member.htIn%12} in`:"-";$("pWt").textContent=S.member.wtLb?S.member.wtLb+" lb":"-";
   $("pCode").textContent=S.pass.code;$("pTier").textContent=showPrice()?`${T.name} (${T.price} / 24 months)`:`${T.name} (24 months, paid by your plan)`;
   $("pAct").textContent=fmt(act);$("pExp").textContent=fmt(exp);
   $("pStat").textContent=left===0?"Expired, renew to continue":left<=60?"Active, expiring soon":"Active";
@@ -888,10 +901,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function step(k,state){const li=document.querySelector(`#saveSteps [data-k="${k}"]`);li.className=state}
 $("setupForm").onsubmit=async e=>{
   e.preventDefault();const m=$("setupMsg");m.textContent="";
-  const code=$("sCode").value.trim().toUpperCase(),name=$("sName").value.trim(),dob=$("sDob").value,pin=$("sPin").value;
+  let code=$("sCode").value.trim().toUpperCase();const name=$("sName").value.trim(),dob=$("sDob").value,pin=$("sPin").value;
+  if(!SIGNUP_TOKEN){
   if(!/^KYN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){m.textContent="Check the activation code. It looks like KYN-XXXX-XXXX-XXXX.";return}
-  if(!codeOK(code)){m.textContent="One character in the code looks mistyped. Our codes never use 0, O, 1, I or L. Please check it and try again.";return}
+  if(!codeOK(code)){m.textContent="One character in the code looks mistyped. Our codes never use 0, O, 1, I or L. Please check it and try again.";return}}
   if(!name||!dob){m.textContent="Enter your name and date of birth.";return}
+  const ft=+$("sFt").value,inch=+($("sIn").value||0),lb=+$("sLb").value;
+  if(!(ft>=3&&ft<=7)||!(inch>=0&&inch<=11)){m.textContent="Enter your height in feet and inches, for example 5 feet 6 inches.";return}
+  if(!(lb>=40&&lb<=700)){m.textContent="Enter your weight in pounds, for example 160.";return}
   if(!/^\d{6}$/.test(pin)){m.textContent="Your PIN must be 6 digits.";return}
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
   if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
@@ -911,16 +928,20 @@ $("setupForm").onsubmit=async e=>{
     try{ls.del?ls.del("kyn-inv-tries"):ls.set("kyn-inv-tries","0")}catch(e){}
     $("sNrn").value="";
   }
+  if(SIGNUP_TOKEN){$("saveBtn").disabled=true;m.textContent="Making your passport code…";
+    try{const r=await api("enrol/claim",{token:SIGNUP_TOKEN,role:"main"});code=r.code;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;m.textContent=""}
+    catch(err){$("saveBtn").disabled=false;m.textContent=err.code==="offline"?"We couldn't reach the KYN registry. Check your internet and tap Save again.":err.code==="expired"?"This sign-up has expired. Please start again at www.kynpharmacy.com/join.":err.code==="exists"?"This National Registration Number already has a KYN Passport. Please call 230-6120.":(err.message||"Please try again.");return}}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
-  S={member:{name,sex:$("sSex").value,dob},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
+  S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
   VK="kyn-vault";addProfile(VK,name);
   step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
   step("pin","done");step("enc","run");await persist();await wait(250);step("enc","done");
   step("qr","done");step("rec","run");const rc=await newRecovery();await persist();step("rec","done");
   step("wipe","run");["sPin","sPin2"].forEach(i=>$(i).value="");await wait(200);step("wipe","done");
   queueActivation({code,tier:S.tier,plan:S.plan,role:"main",at:new Date().toISOString()});
-  $("saveBtn").disabled=false;sel="bp";render();showRecovery(rc);flushOutbox();
+  SIGNUP_TOKEN="";["sFt","sIn","sLb"].forEach(i=>$(i).value="");
+  $("saveBtn").disabled=false;sel="bp";render();showRecovery(rc,code);flushOutbox();
 };
 
 /* ---------- code check character (matches the KYN registry) ---------- */
@@ -937,9 +958,12 @@ $("moveForm").onsubmit=async e=>{e.preventDefault();const m=$("mvMsg");const t=$
   catch(err){if(prev)ls.set(VK,prev);else ls.del(VK);m.textContent="Wrong PIN for this backup. Use the PIN from your old phone."}};
 
 /* ---------- recovery code screens ---------- */
-function showRecovery(code){$("recCode").textContent=code;$("recOk").checked=false;$("recGo").disabled=true;show("recovery")}
+function showRecovery(code,pass){$("recCode").textContent=code;$("recOk").checked=false;$("recGo").disabled=true;
+  $("recPassBox").hidden=!pass;$("recOkTxt").textContent=pass?"I have written down my passport code and my recovery code":"I have written down my recovery code";
+  if(pass){$("recPass").textContent=pass;const el=$("recQr");el.innerHTML="";if(window.QRCode){try{new QRCode(el,{text:pass,width:150,height:150,colorDark:"#14211b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}}
+  show("recovery")}
 $("recOk").onchange=()=>$("recGo").disabled=!$("recOk").checked;
-$("recGo").onclick=()=>{$("recCode").textContent="";show("home")};
+$("recGo").onclick=()=>{$("recCode").textContent="";$("recPass").textContent="";$("recQr").innerHTML="";show("home")};
 $("newRecBtn").onclick=async()=>{if(!rawKey)return;const rc=await newRecovery();await persist();showRecovery(rc)};
 $("forgotBtn").onclick=()=>{$("recForm").hidden=false;$("forgotBtn").hidden=true;$("rcMsg").textContent=""};
 $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$("rcPin").value;
@@ -957,8 +981,9 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    (e.g. https://www.yoursite.com/_functions). Empty = TEST MODE:
    a pretend registry on this device, clearly labelled.
    ===================================================================== */
-const KYN_API="";
-const APP_VERSION="1.1.0-pre4";
+const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
+let SIGNUP_TOKEN="";
+const APP_VERSION="1.1.0-pre5";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -976,10 +1001,12 @@ function genCode(){const r=crypto.getRandomValues(new Uint32Array(11));const x=[
 function simReg(){let r;try{r=JSON.parse(ls.get("kyn-sim-registry"))}catch(e){}if(!r){r={pool:Array.from({length:40},genCode),nrn:{},act:{}};ls.set("kyn-sim-registry",JSON.stringify(r))}return r}
 const simSave=r=>ls.set("kyn-sim-registry",JSON.stringify(r));
 async function api(path,body){
-  if(KYN_API){const res=await fetch(KYN_API+"/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-KYN-App":APP_VERSION},body:JSON.stringify(body)});
+  if(KYN_API){let res;try{res=await fetch(KYN_API+"/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-KYN-App":APP_VERSION},body:JSON.stringify(body)})}catch(e){throw Object.assign(new Error("offline"),{code:"offline"})}
     const j=await res.json().catch(()=>({}));if(!res.ok)throw Object.assign(new Error(j.error||"server"),{code:j.code||res.status});return j}
   if(CLIENT)throw Object.assign(new Error("offline"),{code:"no_registry"});
   await wait(350);const r=simReg();
+  if(path==="check"){const h=await sha(nrnDigits(body.nrn));if(r.nrn[h])throw Object.assign(new Error("exists"),{code:"exists"});return {ok:true,token:"sim-"+nrnDigits(body.nrn),plan:"TriSecure"}}
+  if(path==="enrol/claim"&&body.token)body={...body,nrn:String(body.token).slice(4)};
   if(path==="enrol/claim"){const h=await sha(nrnDigits(body.nrn));if(r.nrn[h])throw Object.assign(new Error("exists"),{code:"exists"});
     const code=r.pool.shift()||genCode();r.nrn[h]={code,role:body.role,familyOf:body.familyOf||null,at:new Date().toISOString()};simSave(r);return {code,plan:body.plan||"TriSecure",tier:"basic"}}
   if(path==="activated"){r.act[body.code]=body.at;simSave(r);return {ok:true}}
@@ -1004,13 +1031,20 @@ function renderWho(){const p=profiles();$("whoRow").hidden=p.length<2;$("whoSel"
 /* ---------- enrolment screen ---------- */
 function initEnrol(){
   const q=new URLSearchParams(location.search);const plan=q.get("plan");if(plan&&[...$("sPlan").options].some(o=>o.value===plan))$("sPlan").value=plan;
-  if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","sCode"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";}
+  if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","eNrn2","sCode","sFt","sIn","sLb"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";$("sWa").checked=false;$("sWaRow").hidden=true}
+  const dev=window.kynDesktop||/Windows NT|Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?"computer":"phone";document.querySelectorAll(".devword").forEach(x=>x.textContent=dev);
+  $("sCodeRow").hidden=true;
+  document.querySelector("#view-setup .card .sub").textContent="Enter your 10-digit National Registration Number twice. The KYN registry checks it straight away. It is not stored on this "+dev+".";
+  const tk=(q.get("t")||"").replace(/[^0-9a-f]/gi,"").slice(0,64);
+  if(tk){SIGNUP_TOKEN=tk;$("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;
+    document.querySelector("#view-setup .card h2").textContent="Your number is confirmed";
+    document.querySelector("#view-setup .card .sub").textContent="Now add your details, choose your PIN and tap Save. Your passport code is made when you save.";}
   if(CLIENT&&!KYN_API){$("fmCodeRow").hidden=false;$("fmNrnRow").hidden=true;
     document.querySelector("#view-setup .card .sub").textContent="Step 1: enter your 10-digit National Registration Number. KYN checks it against your TriSecure plan and sends you your own passport code. Your NRN is not stored on this phone.";
     $("eGo").textContent="Check my number";}
   const qc=(q.get("code")||"").trim().toUpperCase();
   if(CLIENT&&qc){const c=qc.startsWith("KYN-")?qc:"KYN-"+qc;
-    if(codeOK(c)){$("sCode").value=c;$("eCode").textContent=c;$("eDone").hidden=false;$("sCode").readOnly=true;
+    if(codeOK(c)){SIGNUP_TOKEN="";$("sCodeRow").hidden=false;$("sCode").value=c;$("eCode").textContent=c;$("eDone").hidden=false;$("sCode").readOnly=true;
       INV_V=(q.get("v")||"").toLowerCase().replace(/[^0-9a-f]/g,"").slice(0,4);needNrn(!!(KYN_API||INV_V));
       $("enrolForm").hidden=true;$("eHave").hidden=true;$("setupForm").hidden=false;
       document.querySelector("#view-setup .card h2").textContent="Welcome back: finish your KYN Passport";
@@ -1019,9 +1053,21 @@ function initEnrol(){
     else{$("eMsg").textContent="The code in your link looks mistyped. Please ask the KYN Representative to send it again, or type it in with I already have a code.";}}
   $("testNote").textContent=KYN_API?"":"Test mode: codes come from a pretend registry on this device. Test NRN 800314-0123 works once; press Check again to see the duplicate message.";
 }
-$("eNrn").addEventListener("input",e=>{const c=e.target.selectionStart,f=nrnFmt(e.target.value);e.target.value=f});
+["eNrn","eNrn2"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=nrnFmt(e.target.value)}));
+function waFallback(){const t=`KYN Health Passport sign-up\nNational Registration Number: ${nrnFmt($("eNrn").value)}\nPlan: ${$("sPlan").value}\nPlease check my number and send me my passport link.`;
+  $("eWaBtn").href=`https://wa.me/${KYN_WA}?text=${encodeURIComponent(t)}`;$("eWa").hidden=false;$("enrolForm").hidden=true;$("eNrn").value="";$("eNrn2").value=""}
 $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textContent="";
   if(!nrnOK($("eNrn").value)){m.textContent="Your National Registration Number has 10 digits.";return}
+  if(nrnDigits($("eNrn").value)!==nrnDigits($("eNrn2").value)){m.textContent="The two numbers don't match. Please type your National Registration Number again in both boxes.";$("eNrn2").value="";$("eNrn2").focus();return}
+  if(KYN_API||!CLIENT){$("eGo").disabled=true;m.textContent="Checking with the KYN registry…";
+    try{const r=await api("check",{nrn:nrnDigits($("eNrn").value)});SIGNUP_TOKEN=r.token;if(r.plan)$("sPlan").value=r.plan;
+      $("enrolForm").hidden=true;$("eHave").hidden=true;$("sCodeRow").hidden=true;$("setupForm").hidden=false;$("eNrn").value="";$("eNrn2").value="";
+      document.querySelector("#view-setup .card h2").textContent="Your number is confirmed";
+      document.querySelector("#view-setup .card .sub").textContent="Now add your details, choose your PIN and tap Save. Your passport code is made when you save.";
+      m.textContent="Confirmed. Now add your details and choose your PIN. Your passport code is made when you save.";$("sName").focus()}
+    catch(err){if(err.code==="offline"||err.code>=500||err.code===404&&!err.message.includes("eligible")){m.textContent="We couldn't reach the KYN registry just now. You can send your number to KYN on WhatsApp instead:";waFallback()}
+      else m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Moving from another phone below, or call 230-6120 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call 230-6120 or email passports@kynpharmacy.com.":err.code==="rate"?"Too many tries. Please wait an hour or call 230-6120.":err.message||"Please check your number and try again."}
+    $("eGo").disabled=false;return}
   if(CLIENT&&!KYN_API){const t=`KYN Health Passport sign-up\nNational Registration Number: ${nrnFmt($("eNrn").value)}\nPlan: ${$("sPlan").value}\nPlease check my number and send me my passport link.`;
     $("eWaBtn").href=`https://wa.me/${KYN_WA}?text=${encodeURIComponent(t)}`;$("eWa").hidden=false;$("enrolForm").hidden=true;$("eNrn").value="";
     m.textContent="";try{ls.set("kyn-join-sent",new Date().toISOString())}catch(e){}return}
@@ -1032,7 +1078,7 @@ $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textCon
     m.textContent="Your code is reserved for you. Now finish your passport below.";}
   catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or call 230-6120 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible plan. Please call 230-6120 or email passports@kynpharmacy.com.":"We couldn't reach the KYN registry. Check your internet and try again."}
   $("eGo").disabled=false};
-$("eHave").onclick=()=>{$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;INV_V="";needNrn(!!KYN_API||!CLIENT);$("sCode").focus()};
+$("eHave").onclick=()=>{SIGNUP_TOKEN="";$("sCodeRow").hidden=false;$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;INV_V="";needNrn(!!KYN_API||!CLIENT);$("sCode").focus()};
 $("sNrn").addEventListener("input",e=>{e.target.value=nrnFmt(e.target.value)});
 
 /* ---------- family pack ---------- */
