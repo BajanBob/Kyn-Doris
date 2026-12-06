@@ -1,4 +1,4 @@
-KYN HEALTH PASSPORT with Nurse Assistant  -  Test build 1.0.5 (26 Nov 2026)
+KYN HEALTH PASSPORT with Nurse Assistant  -  Test build 1.0.6 (26 Nov 2026)
 App ID: bb.kyn.passport          Test member: Jane Doe (fictitious)   Test PIN: 246810   Test code: KYN-JD7F-3K92-QXMY
 
 WHAT'S NEW IN THIS BUILD
@@ -10,6 +10,11 @@ WHAT'S NEW IN THIS BUILD
 - Works offline; nothing leaves the phone unless the holder shares it
 - NEW 1.0.4: activation codes carry a check character (matches the KYN Registry),
   so a mistyped code is caught at once, even offline
+- NEW 1.0.6: enrol with your 10-digit National Registration Number; the KYN registry
+  checks it is not already enrolled and gives you a code (test mode: test NRN 800314-0123)
+- NEW 1.0.6: Family pack: add spouse, children and dependants; each gets their own code.
+  Under-18s get their own encrypted passport on the parent's phone (choose on lock screen)
+- NEW 1.0.6: prices hidden for TriSecure members; activation notice sent to the registry
 - NEW 1.0.5: a recovery code is shown once at activation; "Forgot your PIN?" on the
   lock screen uses it to set a new PIN. Passport > Security > New recovery code replaces it
 - NEW 1.0.4: Move to a new phone. Passport > Security > Move to a new phone gives an

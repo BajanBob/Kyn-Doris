@@ -2,7 +2,7 @@
 
 The KYN Health Passport app with Nurse Doris, the built-in Nurse Assistant, for Android and iPhone (Capacitor 8).
 
-**Test build 1.0.5.** Fictitious test member: Jane Doe. Activation code: `KYN-JD7F-3K92-QXMY`. PIN: `246810`.
+**Test build 1.0.6.** Fictitious test member: Jane Doe. Activation code: `KYN-JD7F-3K92-QXMY`. PIN: `246810`.
 
 ## Get the test apps
 
@@ -19,6 +19,9 @@ Every push to `main` builds the apps on GitHub. The newest ones are on the **Rel
 - Activation codes carry a check character that matches the KYN Registry.
 - A recovery code is given at activation and resets a forgotten PIN.
 - Move to a new phone: an encrypted backup the holder restores on the new phone with their PIN.
+- Enrolment by National Registration Number, with a duplicate check against the KYN registry.
+- Family pack: each person on the policy gets their own code; under-18s get their own encrypted passport on the parent's phone.
+- Registry server for Wix: see `server/README.md`.
 
 ## Changing the app
 
