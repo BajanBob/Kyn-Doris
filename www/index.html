@@ -222,7 +222,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <div class="days" id="daysBox"><b id="daysLeft">-</b>days left</div>
       </div>
       <div class="who" id="whoBox">
-        <div><b id="memName">-</b><br><span style="opacity:.9" id="memLine">-</span><br><span class="tierTag" id="tierTop">Basic</span></div>
+        <div><b id="memName">-</b><br><span style="opacity:.9" id="memLine">-</span></div>
         <span class="code" id="codeTop">-</span>
       </div>
     </div>
@@ -266,7 +266,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <label>Choose a 6-digit PIN (your password) *<input id="sPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
           <label>Type your PIN again *<input id="sPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
           <label class="full testonly">Health plan<select id="sPlan"><option>TriSecure</option><option>Agostini</option><option>Cardea Benefits Ltd</option></select></label>
-          <label class="testonly">Tier<select id="sTier"><option value="basic">Basic</option><option value="plus">Plus</option></select></label>
+          <input type="hidden" id="sTier" value="basic">
           <label class="toggle full testonly"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
           <label class="full testonly" id="sWaRow">My WhatsApp number<input id="sPhone" value="+1 246 555 0100" inputmode="tel"></label>
           <label class="toggle full testonly"><input type="checkbox" id="sSample" checked> Load sample readings for testing</label>
@@ -457,7 +457,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         </dl>
         <dl class="kv" style="border-top:1px solid var(--line);padding-top:8px">
           <dt>Passport code</dt><dd id="pCode">-</dd>
-          <dt>Tier</dt><dd id="pTier">-</dd>
           <dt>Activated</dt><dd id="pAct">-</dd>
           <dt>Expires</dt><dd id="pExp">-</dd>
           <dt>Status</dt><dd id="pStat">-</dd>
@@ -563,18 +562,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       </div>
 
       <div class="card">
-        <h2>Membership</h2>
-        <div class="seg" role="group" aria-label="Choose tier">
-          <button type="button" data-tier="basic" aria-pressed="true"><b>Basic</b><span>$75 / 24 months</span></button>
-          <button type="button" data-tier="plus" aria-pressed="false"><b>Plus</b><span>$120 / 24 months</span></button>
-        </div>
-        <p class="note clientonly">Your tier and renewals are managed by TriSecure. Call TriSecure on 230-6120 to upgrade or renew.</p>
-        <label class="testonly">Renewal code<input id="rCode" placeholder="KYN-R-XXXX-XXXX" autocomplete="off"></label>
-        <button class="btn testonly" id="renewBtn" type="button">Apply renewal code</button>
-        <p class="msg" id="renewMsg" role="status"></p>
-      </div>
-
-      <div class="card">
         <h2>My benefits</h2>
         <ul class="log" id="benefits"></ul>
       </div>
@@ -632,7 +619,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <table class="store">
         <tr><th>Place</th><th>Holds</th></tr>
         <tr><td><b>Member's phone</b></td><td>Everything, encrypted with AES-256-GCM, including the trustees and what each may receive. The key is locked by the member's PIN (secure chip in the real app).</td></tr>
-        <tr><td><b>Code registry</b></td><td>A one-way hash of the passport code, tier and dates. No name, birth date or readings.</td></tr>
+        <tr><td><b>Code registry</b></td><td>A one-way hash of the passport code and dates. No name, birth date or readings.</td></tr>
         <tr><td><b>Alert relay</b></td><td>The member's WhatsApp number, the current alert level, and each trustee's WhatsApp number with an alert on/off flag, only if the member opts in. Never readings.</td></tr>
         <tr><td><b>Trustee's WhatsApp</b></td><td>Only the details the member ticked for that trustee, sent from the member's own WhatsApp (end-to-end encrypted). Revoking stops future messages; it cannot recall ones already sent.</td></tr>
         <tr><td><b>Email</b></td><td>Only what the member chooses to send, encrypted. Opened with a one-time code given separately.</td></tr>
@@ -901,23 +888,19 @@ function renderPass(){
   const exp=new Date(S.pass.exp+"T00:00:00"),act=new Date(S.pass.act+"T00:00:00"),dob=new Date(S.member.dob+"T00:00:00");
   const left=Math.max(0,Math.ceil((exp-TODAY)/864e5));const T=TIERS[S.tier];
   $("daysLeft").textContent=left;$("codeTop").textContent=S.pass.code;$("memName").textContent=S.member.name;
-  $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;$("tierTop").textContent=T.name;
+  $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;
   $("pName").textContent=S.member.name;$("pSex").textContent=S.member.sex;$("pDob").textContent=fmt(dob);$("pAge").textContent=ageOf(dob)+" years";
   {const M=S.member,D=S.doctor||{};$("pMob").textContent=M.phone||"-";$("pEmail").textContent=M.email||"-";
    $("pDoc").textContent=D.none?"No regular doctor":D.name?(D.name+(D.place?", "+D.place:"")):"Not added yet";$("pDocPh").textContent=D.phone||"-";$("cdCard").hidden=!!S.child}
   $("pHt").textContent=S.member.htIn?`${Math.floor(S.member.htIn/12)} ft ${S.member.htIn%12} in`:"-";$("pWt").textContent=S.member.wtLb?S.member.wtLb+" lb":"-";
-  $("pCode").textContent=S.pass.code;$("pTier").textContent=showPrice()?`${T.name} (${T.price} / 24 months)`:`${T.name} (24 months, paid by your plan)`;
+  $("pCode").textContent=S.pass.code;
   $("pAct").textContent=fmt(act);$("pExp").textContent=fmt(exp);
   $("pStat").textContent=left===0?"Expired, renew to continue":left<=60?"Active, expiring soon":"Active";
-  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tier===S.tier));
   renderTrustees();
-  const base=[["App, trends and alerts","Both tiers","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Free BP and glucose check","Every pharmacy visit","Active"],["10% off wellness products","KYN Pharmacy","Active"],
-    ["Free glucometer / BP monitor","Sponsor-funded, if eligible",S.tier==="plus"?"Priority":"Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
-  const extra=S.tier==="plus"?[["Baseline lab panel","Lipids, HbA1c, liver, kidney","Included"],["12-month repeat panel","Same tests, to track change","Included"],["hs-CRP and thyroid (TSH)","Inflammation and hormone check","Included"],["15% off further lab tests","Partner laboratory","Active"]]
-    :[["Upgrade to Plus","Adds lab panels and 15% lab discount",showPrice()?"$45 more":"Ask your plan"]];
-  $("benefits").innerHTML=[...base,...extra].map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
+  const base=[["App, trends and alerts","Readings, trends and reminders","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Free BP and glucose check","Every pharmacy visit","Active"],["10% off wellness products","KYN Pharmacy","Active"],
+    ["Free glucometer / BP monitor","Sponsor-funded, if eligible","Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
+  $("benefits").innerHTML=base.map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
   if(rawKey)fingerprint(rawKey).then(f=>$("fp").textContent="key "+f);
-  document.querySelectorAll(".seg button span").forEach((sp,i)=>sp.textContent=showPrice()?(i?"$120":"$75")+" / 24 months":"24 months · paid by your plan");
   const n=outbox().find(x=>x.code===S.pass.code);if(CLIENT&&!KYN_API){const t=`KYN activation: ${S.pass.code} activated on ${fmt(new Date(S.pass.act+"T12:00:00"))}`;$("pReg").innerHTML=`Activated · <a href="https://wa.me/12462306120?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">confirm with KYN on WhatsApp</a>`}
   else $("pReg").textContent=S.regAt?"Activation recorded "+fmt(new Date(S.regAt)):n?"Waiting to send (will retry)":"Activation recorded";
   $("pPaid").textContent=S.plan==="TriSecure"?"TriSecure member benefit":`${S.plan||"Insurer"} Wellness Benefit`;
@@ -1046,7 +1029,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre11";
+const APP_VERSION="1.1.0-pre12";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -1221,13 +1204,6 @@ $("demoCrit").onclick=async()=>{S.data.push({m:"bp",a:186,b:122,d:"2026-11-26",s
 $("demoReset").onclick=async()=>{S.data=SAMPLE();sel="bp";await persist();render();$("addMsg").textContent="Sample readings restored and re-encrypted."};
 
 /* ---------- tier, renewal ---------- */
-document.querySelector(".seg").onclick=async e=>{const b=e.target.closest("button");if(!b||CLIENT)return;S.tier=b.dataset.tier;await persist();renderPass()};
-const usedCodes=new Set();
-$("renewBtn").onclick=async()=>{const c=$("rCode").value.trim().toUpperCase();
-  if(!/^KYN-R-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){$("renewMsg").textContent="That code doesn't look right. Renewal codes look like KYN-R-7F3K-92QX.";return}
-  if(usedCodes.has(c)){$("renewMsg").textContent="This code has already been used and can't be applied again.";return}
-  usedCodes.add(c);S.pass.exp=addMonths(new Date(S.pass.exp+"T00:00:00"),24).toISOString().slice(0,10);await persist();
-  $("renewMsg").textContent=`Renewed. Your passport now runs to ${fmt(new Date(S.pass.exp+"T00:00:00"))}.`;renderPass()};
 
 /* ---------- clinic scan & bluetooth (simulated) ---------- */
 $("scanBtn").onclick=()=>{$("btBox").hidden=true;$("emBox").hidden=true;$("scanBox").hidden=false;$("scanOut").innerHTML="";$("payloadTxt").textContent=qrPayload};
