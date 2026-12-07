@@ -73,6 +73,11 @@ footer{background:#1E120A;color:#C9B49A;font-size:14px;padding:20px 0}
   .cta{display:block;text-align:center}
 }
 @media (max-width:420px){.steps{grid-template-columns:1fr}.top a.call span{display:none}}
+.guides{grid-template-columns:repeat(2,1fr)}
+a.guide{text-decoration:none;color:var(--ink);transition:transform .15s}
+a.guide:hover,a.guide:focus-visible{transform:translateY(-2px);outline:3px solid #F0A35E;outline-offset:2px}
+.guide .pdf{margin-top:auto;font-family:'Rubik',Arial,sans-serif;font-weight:600;font-size:15px;color:var(--orange-d)}
+@media (max-width:820px){.guides{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -87,7 +92,7 @@ footer{background:#1E120A;color:#C9B49A;font-size:14px;padding:20px 0}
     <h1>Your KYN Health Passport</h1>
     <p class="lede">Know your numbers and take control of your health, with Nurse Doris by your side. At no cost to you.</p>
     <a class="cta" href="join/">Sign up now</a>
-    <p class="ready">Have your 10-digit National Registration Number ready. It takes about 3 minutes, and Nurse Doris guides you through every step.</p>
+    <p class="ready"><a href="#guides" style="color:#F0A35E">Read the guides first</a> · Have your 10-digit National Registration Number ready. It takes about 3 minutes, and Nurse Doris guides you through every step.</p>
     <div class="pills"><span class="pill">Android</span><span class="pill">iPhone &amp; iPad</span><span class="pill">Windows PC</span></div>
   </div>
   <div class="qr"><img src="join-qr.svg" alt="QR code for www.kynpharmacy.com/join"><p>On a computer? Scan this with your phone’s camera to sign up on your phone.</p></div>
@@ -113,6 +118,18 @@ footer{background:#1E120A;color:#C9B49A;font-size:14px;padding:20px 0}
     <div class="card"><h3>Android</h3><p>Sign up in Chrome and add it to your Home screen, or use the KYN app. If Android asks, allow “Install unknown apps” once.</p><a class="btn" href="join/">Sign up on Android</a></div>
     <div class="card gold"><h3>Windows PC</h3><p>Download and run the app; no installation needed. If Windows says it protected your PC, choose More info, then Run anyway.</p><a class="btn" href="join/">Sign up on Windows</a></div>
   </div>
+</div></section>
+
+<section id="guides"><div class="wrap">
+  <h2>Guides to read before you sign up</h2>
+  <p class="sub">Each guide opens as a PDF on this site. Read it on screen, save it or print it.</p>
+  <div class="cards guides">
+    <a class="card guide" href="guides/TriSecure-KYN-Health-Passport.pdf" target="_blank" rel="noopener"><h3>Your KYN Health Passport</h3><p>What you get as a TriSecure member, at no cost to you.</p><span class="pdf">Open PDF · 11 pages</span></a>
+    <a class="card guide" href="guides/KYN-How-to-Enrol-and-FAQ.pdf" target="_blank" rel="noopener"><h3>How to enrol and FAQ</h3><p>The sign-up steps, the family pack and answers to common questions.</p><span class="pdf">Open PDF · 3 pages</span></a>
+    <a class="card guide gold" href="guides/KYN-How-To-Guide.pdf" target="_blank" rel="noopener"><h3>How-To Guide</h3><p>Sign up, use it day to day, Nurse Doris, Health Trustees and keeping it up to date.</p><span class="pdf">Open PDF · 6 pages</span></a>
+    <a class="card guide gold" href="guides/KYN-Take-Control-of-Your-Health.pdf" target="_blank" rel="noopener"><h3>Take control of your health</h3><p>Why knowing your numbers matters, and how the passport and Nurse Doris help.</p><span class="pdf">Open PDF · 12 pages</span></a>
+  </div>
+  <p style="margin-top:22px"><a class="cta" href="join/" style="margin-top:0">Sign up now</a></p>
 </div></section>
 
 <section><div class="wrap two">
