@@ -661,7 +661,7 @@ const THEMES=[
 /* ---------- measures ---------- */
 const MEAS={
   bp:{name:"Blood pressure",unit:"mmHg",two:true,a:"Systolic",b:"Diastolic",min:60,max:200,
-    cls:(s,d)=> (s>=180||d>=120||s<80)?"critical":(s>=160||d>=100||s<90)?"high":(s>=130||d>=80)?"borderline":"normal",
+    cls:(s,d)=> (s>=180||d>=120||s<80)?"critical":(s>=160||d>=100||s<90)?"high":(s>=130||d>80)?"borderline":"normal",
     bands:[[0,130,"ok"],[130,160,"warn"],[160,180,"warn2"],[180,400,"crit"]]},
   glu:{name:"Fasting glucose",unit:"mmol/L",min:2,max:20,
     cls:v=> (v<3.0||v>=22.2)?"critical":(v<3.9||v>=7)?"high":v>=5.6?"borderline":"normal",
@@ -1046,7 +1046,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre9";
+const APP_VERSION="1.1.0-pre10";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -1394,11 +1394,11 @@ function runTriage(d){
   if(d.sys!=null||d.dia!=null){const s=d.sys||0,di=d.dia||0;
     if(s>=180||di>=120){up("RED",`Blood pressure ${s}/${di} is in the crisis range`);tips.push("Sit quietly for 5 minutes and re-measure. If it is still 180/120 or higher, or you have any chest pain, headache, vision change, weakness or confusion, call 511.")}
     else if(s>=160||di>=100)up("ORANGE",`Blood pressure ${s}/${di} is high`);
-    else if(s>=130||di>=80){up("BLUE",`Blood pressure ${s}/${di} is raised`);tips.push("Re-check your blood pressure at rest over the next few days and share readings with your doctor.")}
+    else if(s>=130||di>80){up("BLUE",`Blood pressure ${s}/${di} is raised`);tips.push("Re-check your blood pressure at rest over the next few days and share readings with your doctor.")}
     if(s&&s<80)up("RED",`Blood pressure ${s}/${di} is very low`);
     else if(s&&s<90)up(has("dizzy")?"RED":"ORANGE",`Blood pressure ${s}/${di} is low${has("dizzy")?" and you feel dizzy":""}`)}
   if(d.temp!=null){const t=+d.temp.toFixed(1);
-    if(t>=40)up("RED",`Temperature ${t}°C is very high`);
+    if(t>=40){up("RED",`Temperature ${t}°C is very high`);tips.push("A temperature of 40°C or more is dangerous. Re-check it with a working thermometer straight away. If it is still this high, or you feel confused, drowsy or very unwell, call 511.")}
     else if(t<35)up("RED",`Temperature ${t}°C is too low`);
     else if(t>=39)up("ORANGE",`Temperature ${t}°C is a high fever`);
     else if(t>=38){if(cond("sickle")&&t>=38.5)up("RED",`Fever of ${t}°C with sickle cell needs same-day hospital assessment`);
@@ -1470,7 +1470,7 @@ $("#ndConds").addEventListener("chipchange",async()=>{if(!S)return;S.conds=picke
 window.ndSync=()=>{if(!S)return;$$("#ndConds .nd-chip").forEach(c=>c.setAttribute("aria-pressed",(S.conds||[]).includes(c.dataset.id)))};
 const n=id=>{const v=parseFloat($("#"+id).value);return isFinite(v)?v:null};
 function collect(){
-  let temp=n("ndTemp");if(temp!=null&&$("#ndTempU").value==="F")temp=(temp-32)*5/9;
+  let temp=n("ndTemp");if(temp!=null&&($("#ndTempU").value==="F"||(temp>=86&&temp<=113)))temp=(temp-32)*5/9;/* 98.6 typed with °C selected is clearly °F */
   let sugar=n("ndSugar");if(sugar!=null&&$("#sugarU").value==="mg")sugar=sugar/18;
   const dob=S?new Date(S.member.dob+"T00:00:00"):null;
   return {when:new Date().toISOString(),flags:$$("#ndFlags input:checked").map(i=>i.value),pulse:n("ndPulse"),spo2:n("ndSpo2"),sys:n("ndSys"),dia:n("ndDia"),temp,sugar,weightKg:null,urine:"",
