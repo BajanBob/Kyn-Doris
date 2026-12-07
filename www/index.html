@@ -255,7 +255,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <p class="full formhead">Your contact details</p>
           <label>Mobile number *<input id="sMob" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 246 555 0123" value="+1 246 555 0100"></label>
           <label>Email (optional)<input id="sEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
-          <label class="full">Home address or parish (optional)<input id="sAddr" autocomplete="street-address" placeholder="e.g. St Michael"></label>
           <p class="full formhead">Your doctor</p>
           <label class="full">Doctor's name *<input id="sDocName" autocomplete="off" placeholder="e.g. Dr A. Smith" value="Dr A. Smith"></label>
           <label>Practice or clinic<input id="sDocPlace" autocomplete="off" placeholder="e.g. Warrens Medical"></label>
@@ -470,7 +469,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <dl class="kv">
           <dt>Mobile</dt><dd class="pv" id="pMob">-</dd>
           <dt>Email</dt><dd class="pv" id="pEmail">-</dd>
-          <dt>Address</dt><dd class="pv" id="pAddr">-</dd>
           <dt>Doctor</dt><dd class="pv" id="pDoc">-</dd>
           <dt>Doctor's phone</dt><dd class="pv" id="pDocPh">-</dd>
         </dl>
@@ -478,7 +476,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <form id="cdForm" hidden>
           <label>Mobile number *<input id="xMob" type="tel" inputmode="tel" autocomplete="tel"></label>
           <label>Email (optional)<input id="xEmail" type="email" inputmode="email" autocomplete="email"></label>
-          <label class="full">Home address or parish (optional)<input id="xAddr"></label>
           <label class="full">Doctor's name *<input id="xDocName" autocomplete="off"></label>
           <label>Practice or clinic<input id="xDocPlace" autocomplete="off"></label>
           <label>Doctor's phone *<input id="xDocPhone" type="tel" inputmode="tel" autocomplete="off"></label>
@@ -904,7 +901,7 @@ function renderPass(){
   $("daysLeft").textContent=left;$("codeTop").textContent=S.pass.code;$("memName").textContent=S.member.name;
   $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;$("tierTop").textContent=T.name;
   $("pName").textContent=S.member.name;$("pSex").textContent=S.member.sex;$("pDob").textContent=fmt(dob);$("pAge").textContent=ageOf(dob)+" years";
-  {const M=S.member,D=S.doctor||{};$("pMob").textContent=M.phone||"-";$("pEmail").textContent=M.email||"-";$("pAddr").textContent=M.addr||"-";
+  {const M=S.member,D=S.doctor||{};$("pMob").textContent=M.phone||"-";$("pEmail").textContent=M.email||"-";
    $("pDoc").textContent=D.none?"No regular doctor":D.name?(D.name+(D.place?", "+D.place:"")):"Not added yet";$("pDocPh").textContent=D.phone||"-";$("cdCard").hidden=!!S.child}
   $("pHt").textContent=S.member.htIn?`${Math.floor(S.member.htIn/12)} ft ${S.member.htIn%12} in`:"-";$("pWt").textContent=S.member.wtLb?S.member.wtLb+" lb":"-";
   $("pCode").textContent=S.pass.code;$("pTier").textContent=showPrice()?`${T.name} (${T.price} / 24 months)`:`${T.name} (24 months, paid by your plan)`;
@@ -938,12 +935,12 @@ $("sWa").onchange=()=>$("sWaRow").hidden=!$("sWa").checked;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* contact details and doctor: shared by set-up (prefix s) and the Passport edit form (prefix x) */
 function readContact(p){const v=id=>($(p+id).value||"").trim();const tel=t=>t.replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"");
-  const phone=v("Mob"),email=v("Email"),addr=v("Addr"),none=$(p+"NoDoc").checked;
+  const phone=v("Mob"),email=v("Email"),none=$(p+"NoDoc").checked;
   if(tel(phone).replace("+","").length<7)return {err:"Enter your mobile number, for example +1 246 555 0123."};
   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return {err:"That email address doesn't look right. Check it, or leave it empty."};
   if(!none){if(!v("DocName"))return {err:"Enter your doctor's name, or tick \u201cI don't have a regular doctor yet\u201d."};
     if(tel(v("DocPhone")).replace("+","").length<7)return {err:"Enter your doctor's phone number, or tick \u201cI don't have a regular doctor yet\u201d."}}
-  return {phone,email,addr,doctor:none?{none:true}:{name:v("DocName"),place:v("DocPlace"),phone:v("DocPhone")}}}
+  return {phone,email,doctor:none?{none:true}:{name:v("DocName"),place:v("DocPlace"),phone:v("DocPhone")}}}
 function docToggle(p){const off=$(p+"NoDoc").checked;["DocName","DocPlace","DocPhone"].forEach(id=>{$(p+id).disabled=off;if(off)$(p+id).value=""})}
 $("sNoDoc").onchange=()=>docToggle("s");
 function step(k,state){const li=document.querySelector(`#saveSteps [data-k="${k}"]`);li.className=state}
@@ -982,24 +979,24 @@ $("setupForm").onsubmit=async e=>{
     catch(err){$("saveBtn").disabled=false;m.textContent=err.code==="offline"?"We couldn't reach the KYN registry. Check your internet and tap Save again.":err.code==="expired"?"This sign-up has expired. Please start again at www.kynpharmacy.com/join.":err.code==="exists"?"This National Registration Number already has a KYN Passport. Please call 230-6120.":(err.message||"Please try again.");return}}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
-  S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb,phone:contact.phone,email:contact.email,addr:contact.addr},doctor:contact.doctor,pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
+  S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb,phone:contact.phone,email:contact.email},doctor:contact.doctor,pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
   VK="kyn-vault";addProfile(VK,name);
   step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
   step("pin","done");step("enc","run");await persist();await wait(250);step("enc","done");
   step("qr","done");step("rec","run");const rc=await newRecovery();await persist();step("rec","done");
   step("wipe","run");["sPin","sPin2"].forEach(i=>$(i).value="");await wait(200);step("wipe","done");
   queueActivation({code,tier:S.tier,plan:S.plan,role:"main",at:new Date().toISOString()});
-  SIGNUP_TOKEN="";["sFt","sIn","sLb","sMob","sEmail","sAddr","sDocName","sDocPlace","sDocPhone"].forEach(i=>$(i).value="");
+  SIGNUP_TOKEN="";["sFt","sIn","sLb","sMob","sEmail","sDocName","sDocPlace","sDocPhone"].forEach(i=>$(i).value="");
   $("saveBtn").disabled=false;sel="bp";render();showRecovery(rc,code);flushOutbox();
 };
 
 /* ---------- change contact details and doctor (Passport tab) ---------- */
-$("cdEdit").onclick=()=>{const M=S.member,D=S.doctor||{};$("xMob").value=M.phone||"";$("xEmail").value=M.email||"";$("xAddr").value=M.addr||"";
+$("cdEdit").onclick=()=>{const M=S.member,D=S.doctor||{};$("xMob").value=M.phone||"";$("xEmail").value=M.email||"";
   $("xNoDoc").checked=!!D.none;$("xDocName").value=D.name||"";$("xDocPlace").value=D.place||"";$("xDocPhone").value=D.phone||"";docToggle("x");
   $("cdForm").hidden=false;$("cdEdit").hidden=true;$("cdMsg").textContent=""};
 $("xNoDoc").onchange=()=>docToggle("x");
 $("cdForm").onsubmit=async e=>{e.preventDefault();const c=readContact("x");if(c.err){$("cdMsg").textContent=c.err;return}
-  Object.assign(S.member,{phone:c.phone,email:c.email,addr:c.addr});S.doctor=c.doctor;await persist();
+  Object.assign(S.member,{phone:c.phone,email:c.email});S.doctor=c.doctor;await persist();
   $("cdForm").hidden=true;$("cdEdit").hidden=false;$("cdMsg").textContent="Saved on this device.";renderPass()};
 
 /* ---------- code check character (matches the KYN registry) ---------- */
@@ -1041,7 +1038,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre6";
+const APP_VERSION="1.1.0-pre7";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
