@@ -6,7 +6,8 @@ SIGN UP (about 3 minutes)
 2. Choose your device: iPhone or iPad, Android, or Windows PC.
 3. Enter your 10-digit National Registration Number, then type it again.
    The KYN registry checks it straight away.
-4. Tap Continue. Add your name, date of birth, height and weight.
+4. Tap Continue. Add your name, date of birth, height and weight, your mobile
+   number (email optional) and your doctor's name and phone.
 5. Choose a 6-digit PIN and type it again, read the important health
    information, and tap Save. Your details are saved only on your device.
 6. Your passport code and QR code appear. Write down the code and your

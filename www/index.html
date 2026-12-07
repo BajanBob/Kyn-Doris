@@ -203,6 +203,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .trlog{list-style:none;margin:0;padding:0;font-size:.76rem;color:var(--muted)}
 .trlog li{padding:4px 0;border-top:1px solid var(--line)}
 .joinbox{display:block;background:#eaf5ee;border:1px solid #bfe0cb;border-radius:14px;padding:14px 16px;margin:12px 0;color:#14532d;line-height:1.45}.joinbox[hidden]{display:none}.joinbox b{display:block;margin-bottom:4px}
+.formhead{margin:8px 0 0;font-weight:800;font-size:.95rem;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
 .hwrow{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}#enrolForm{display:grid;gap:10px}
 </style>
 </head>
@@ -246,13 +247,23 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <form id="setupForm" hidden>
           <label class="full" id="sCodeRow">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
           <label class="full" id="sNrnRow" hidden>Your National Registration Number (to confirm this code is yours)<input id="sNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000"></label>
-          <label class="full">Full name<input id="sName" value="Jane Doe" autocomplete="off"></label>
+          <label class="full">Full name *<input id="sName" value="Jane Doe" autocomplete="off"></label>
           <label>Sex<select id="sSex"><option value="Female">Female</option><option value="Male">Male</option></select></label>
-          <label>Date of birth<input id="sDob" type="date" value="1980-03-14"></label>
+          <label>Date of birth *<input id="sDob" type="date" value="1980-03-14"></label>
           <label>Age<input id="sAge" readonly tabindex="-1"></label>
-          <div class="full hwrow"><label>Height (feet)<input id="sFt" inputmode="numeric" maxlength="1" placeholder="5" value="5"></label><label>(inches)<input id="sIn" inputmode="numeric" maxlength="2" placeholder="6" value="5"></label><label>Weight (lb)<input id="sLb" inputmode="numeric" maxlength="3" placeholder="160" value="165"></label></div>
-          <label>Choose a 6-digit PIN (your password)<input id="sPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
-          <label>Type your PIN again<input id="sPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
+          <div class="full hwrow"><label>Height (feet) *<input id="sFt" inputmode="numeric" maxlength="1" placeholder="5" value="5"></label><label>(inches)<input id="sIn" inputmode="numeric" maxlength="2" placeholder="6" value="5"></label><label>Weight (lb) *<input id="sLb" inputmode="numeric" maxlength="3" placeholder="160" value="165"></label></div>
+          <p class="full formhead">Your contact details</p>
+          <label>Mobile number *<input id="sMob" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 246 555 0123" value="+1 246 555 0100"></label>
+          <label>Email (optional)<input id="sEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
+          <label class="full">Home address or parish (optional)<input id="sAddr" autocomplete="street-address" placeholder="e.g. St Michael"></label>
+          <p class="full formhead">Your doctor</p>
+          <label class="full">Doctor's name *<input id="sDocName" autocomplete="off" placeholder="e.g. Dr A. Smith" value="Dr A. Smith"></label>
+          <label>Practice or clinic<input id="sDocPlace" autocomplete="off" placeholder="e.g. Warrens Medical"></label>
+          <label>Doctor's phone *<input id="sDocPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="246 555 0000" value="246 555 0199"></label>
+          <label class="toggle full"><input type="checkbox" id="sNoDoc"><span>I don't have a regular doctor yet</span></label>
+          <p class="full note" style="margin:0">Fields marked * are needed to finish your passport. You can change them later under Passport.</p>
+          <label>Choose a 6-digit PIN (your password) *<input id="sPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
+          <label>Type your PIN again *<input id="sPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" value="246810"></label>
           <label class="full testonly">Health plan<select id="sPlan"><option>TriSecure</option><option>Agostini</option><option>Cardea Benefits Ltd</option></select></label>
           <label class="testonly">Tier<select id="sTier"><option value="basic">Basic</option><option value="plus">Plus</option></select></label>
           <label class="toggle full testonly"><input type="checkbox" id="sWa" checked> Send my alerts by WhatsApp</label>
@@ -452,6 +463,30 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <dt>Paid by</dt><dd id="pPaid">Insurer Wellness Benefit</dd>
           <dt>Registry</dt><dd id="pReg">-</dd>
         </dl>
+      </div>
+
+      <div class="card" id="cdCard">
+        <h2>My contact details and doctor</h2>
+        <dl class="kv">
+          <dt>Mobile</dt><dd class="pv" id="pMob">-</dd>
+          <dt>Email</dt><dd class="pv" id="pEmail">-</dd>
+          <dt>Address</dt><dd class="pv" id="pAddr">-</dd>
+          <dt>Doctor</dt><dd class="pv" id="pDoc">-</dd>
+          <dt>Doctor's phone</dt><dd class="pv" id="pDocPh">-</dd>
+        </dl>
+        <button class="btn alt" type="button" id="cdEdit" style="width:100%">Change my details</button>
+        <form id="cdForm" hidden>
+          <label>Mobile number *<input id="xMob" type="tel" inputmode="tel" autocomplete="tel"></label>
+          <label>Email (optional)<input id="xEmail" type="email" inputmode="email" autocomplete="email"></label>
+          <label class="full">Home address or parish (optional)<input id="xAddr"></label>
+          <label class="full">Doctor's name *<input id="xDocName" autocomplete="off"></label>
+          <label>Practice or clinic<input id="xDocPlace" autocomplete="off"></label>
+          <label>Doctor's phone *<input id="xDocPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+          <label class="toggle full"><input type="checkbox" id="xNoDoc"><span>I don't have a regular doctor yet</span></label>
+          <button class="btn full" type="submit">Save changes</button>
+        </form>
+        <p class="msg" id="cdMsg" role="status"></p>
+        <p class="note">Kept only on this device, inside your encrypted passport. A clinic sees them only when you unlock your QR code with your PIN.</p>
       </div>
 
       <div class="card" id="famCard">
@@ -715,7 +750,8 @@ async function persist(){
 }
 function summary(){
   const latest={};Object.keys(MEAS).forEach(m=>{const r=latestOf(m);if(r)latest[m]=[MEAS[m].two?`${r.a}/${r.b}`:r.a,classify(r)[0],r.d]});
-  return {n:S.member.name,s:S.member.sex[0],d:S.member.dob,c:S.pass.code,t:S.tier,a:S.pass.act,e:S.pass.exp,r:latest};
+  const D=S.doctor||{};
+  return {n:S.member.name,s:S.member.sex[0],d:S.member.dob,c:S.pass.code,t:S.tier,a:S.pass.act,e:S.pass.exp,r:latest,ph:S.member.phone||"",dr:D.none?"none":[D.name,D.place,D.phone].filter(Boolean).join(" · ")};
 }
 async function buildQR(){
   const body=await gcmEnc(dataKey,enc.encode(JSON.stringify(summary())));
@@ -868,6 +904,8 @@ function renderPass(){
   $("daysLeft").textContent=left;$("codeTop").textContent=S.pass.code;$("memName").textContent=S.member.name;
   $("memLine").textContent=`${S.member.sex[0]} · ${ageOf(dob)} yrs`;$("tierTop").textContent=T.name;
   $("pName").textContent=S.member.name;$("pSex").textContent=S.member.sex;$("pDob").textContent=fmt(dob);$("pAge").textContent=ageOf(dob)+" years";
+  {const M=S.member,D=S.doctor||{};$("pMob").textContent=M.phone||"-";$("pEmail").textContent=M.email||"-";$("pAddr").textContent=M.addr||"-";
+   $("pDoc").textContent=D.none?"No regular doctor":D.name?(D.name+(D.place?", "+D.place:"")):"Not added yet";$("pDocPh").textContent=D.phone||"-";$("cdCard").hidden=!!S.child}
   $("pHt").textContent=S.member.htIn?`${Math.floor(S.member.htIn/12)} ft ${S.member.htIn%12} in`:"-";$("pWt").textContent=S.member.wtLb?S.member.wtLb+" lb":"-";
   $("pCode").textContent=S.pass.code;$("pTier").textContent=showPrice()?`${T.name} (${T.price} / 24 months)`:`${T.name} (24 months, paid by your plan)`;
   $("pAct").textContent=fmt(act);$("pExp").textContent=fmt(exp);
@@ -898,6 +936,16 @@ function setAge(){const v=$("sDob").value;$("sAge").value=v?ageOf(new Date(v+"T0
 $("sDob").oninput=setAge;
 $("sWa").onchange=()=>$("sWaRow").hidden=!$("sWa").checked;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* contact details and doctor: shared by set-up (prefix s) and the Passport edit form (prefix x) */
+function readContact(p){const v=id=>($(p+id).value||"").trim();const tel=t=>t.replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"");
+  const phone=v("Mob"),email=v("Email"),addr=v("Addr"),none=$(p+"NoDoc").checked;
+  if(tel(phone).replace("+","").length<7)return {err:"Enter your mobile number, for example +1 246 555 0123."};
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return {err:"That email address doesn't look right. Check it, or leave it empty."};
+  if(!none){if(!v("DocName"))return {err:"Enter your doctor's name, or tick \u201cI don't have a regular doctor yet\u201d."};
+    if(tel(v("DocPhone")).replace("+","").length<7)return {err:"Enter your doctor's phone number, or tick \u201cI don't have a regular doctor yet\u201d."}}
+  return {phone,email,addr,doctor:none?{none:true}:{name:v("DocName"),place:v("DocPlace"),phone:v("DocPhone")}}}
+function docToggle(p){const off=$(p+"NoDoc").checked;["DocName","DocPlace","DocPhone"].forEach(id=>{$(p+id).disabled=off;if(off)$(p+id).value=""})}
+$("sNoDoc").onchange=()=>docToggle("s");
 function step(k,state){const li=document.querySelector(`#saveSteps [data-k="${k}"]`);li.className=state}
 $("setupForm").onsubmit=async e=>{
   e.preventDefault();const m=$("setupMsg");m.textContent="";
@@ -909,6 +957,7 @@ $("setupForm").onsubmit=async e=>{
   const ft=+$("sFt").value,inch=+($("sIn").value||0),lb=+$("sLb").value;
   if(!(ft>=3&&ft<=7)||!(inch>=0&&inch<=11)){m.textContent="Enter your height in feet and inches, for example 5 feet 6 inches.";return}
   if(!(lb>=40&&lb<=700)){m.textContent="Enter your weight in pounds, for example 160.";return}
+  const contact=readContact("s");if(contact.err){m.textContent=contact.err;return}
   if(!/^\d{6}$/.test(pin)){m.textContent="Your PIN must be 6 digits.";return}
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
   if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
@@ -933,16 +982,25 @@ $("setupForm").onsubmit=async e=>{
     catch(err){$("saveBtn").disabled=false;m.textContent=err.code==="offline"?"We couldn't reach the KYN registry. Check your internet and tap Save again.":err.code==="expired"?"This sign-up has expired. Please start again at www.kynpharmacy.com/join.":err.code==="exists"?"This National Registration Number already has a KYN Passport. Please call 230-6120.":(err.message||"Please try again.");return}}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
-  S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb},pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
+  S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb,phone:contact.phone,email:contact.email,addr:contact.addr},doctor:contact.doctor,pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
   VK="kyn-vault";addProfile(VK,name);
   step("key","run");await newKeyAndWrap(pin);await wait(250);step("key","done");
   step("pin","done");step("enc","run");await persist();await wait(250);step("enc","done");
   step("qr","done");step("rec","run");const rc=await newRecovery();await persist();step("rec","done");
   step("wipe","run");["sPin","sPin2"].forEach(i=>$(i).value="");await wait(200);step("wipe","done");
   queueActivation({code,tier:S.tier,plan:S.plan,role:"main",at:new Date().toISOString()});
-  SIGNUP_TOKEN="";["sFt","sIn","sLb"].forEach(i=>$(i).value="");
+  SIGNUP_TOKEN="";["sFt","sIn","sLb","sMob","sEmail","sAddr","sDocName","sDocPlace","sDocPhone"].forEach(i=>$(i).value="");
   $("saveBtn").disabled=false;sel="bp";render();showRecovery(rc,code);flushOutbox();
 };
+
+/* ---------- change contact details and doctor (Passport tab) ---------- */
+$("cdEdit").onclick=()=>{const M=S.member,D=S.doctor||{};$("xMob").value=M.phone||"";$("xEmail").value=M.email||"";$("xAddr").value=M.addr||"";
+  $("xNoDoc").checked=!!D.none;$("xDocName").value=D.name||"";$("xDocPlace").value=D.place||"";$("xDocPhone").value=D.phone||"";docToggle("x");
+  $("cdForm").hidden=false;$("cdEdit").hidden=true;$("cdMsg").textContent=""};
+$("xNoDoc").onchange=()=>docToggle("x");
+$("cdForm").onsubmit=async e=>{e.preventDefault();const c=readContact("x");if(c.err){$("cdMsg").textContent=c.err;return}
+  Object.assign(S.member,{phone:c.phone,email:c.email,addr:c.addr});S.doctor=c.doctor;await persist();
+  $("cdForm").hidden=true;$("cdEdit").hidden=false;$("cdMsg").textContent="Saved on this device.";renderPass()};
 
 /* ---------- code check character (matches the KYN registry) ---------- */
 const AL="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -983,7 +1041,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre5";
+const APP_VERSION="1.1.0-pre6";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -1031,7 +1089,7 @@ function renderWho(){const p=profiles();$("whoRow").hidden=p.length<2;$("whoSel"
 /* ---------- enrolment screen ---------- */
 function initEnrol(){
   const q=new URLSearchParams(location.search);const plan=q.get("plan");if(plan&&[...$("sPlan").options].some(o=>o.value===plan))$("sPlan").value=plan;
-  if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","eNrn2","sCode","sFt","sIn","sLb"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";$("sWa").checked=false;$("sWaRow").hidden=true}
+  if(CLIENT){["sName","sDob","sPin","sPin2","sPhone","eNrn","eNrn2","sCode","sFt","sIn","sLb","sMob","sDocName","sDocPhone"].forEach(i=>$(i).value="");$("sSample").checked=false;$("sAge").value="";$("sWa").checked=false;$("sWaRow").hidden=true}
   const dev=window.kynDesktop||/Windows NT|Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?"computer":"phone";document.querySelectorAll(".devword").forEach(x=>x.textContent=dev);
   $("sCodeRow").hidden=true;
   document.querySelector("#view-setup .card .sub").textContent="Enter your 10-digit National Registration Number twice. The KYN registry checks it straight away. It is not stored on this "+dev+".";
@@ -1421,6 +1479,7 @@ function show1(r){const T=NT[r.tier];const reasons=r.why.filter(w=>w.t===r.tier)
     ${r.tier==="RED"?`<p style="margin:0;font-weight:700;font-size:1.1rem">Call 511 now</p>`:""}
     <b style="font-size:.85rem">Why</b><ul>${reasons.map(w=>`<li>${esc2(w.r)}</li>`).join("")}</ul>
     <b style="font-size:.85rem">What to do now</b><ul>${T.todo.map(x=>`<li>${esc2(x)}</li>`).join("")}${r.tips.map(x=>`<li>${esc2(x)}</li>`).join("")}</ul></div>
+    ${S&&S.doctor&&S.doctor.phone&&r.tier!=="BLUE"?`<p class="note" style="margin-top:6px">Your doctor: <b>${esc2(S.doctor.name||"")}</b> · <a href="tel:${esc2(S.doctor.phone.replace(/[^\d+]/g,""))}">${esc2(S.doctor.phone)}</a></p>`:""}
     ${trusteeNote(r.tier)}
     <button class="btn" type="button" id="ndSave" style="margin-top:10px;width:100%">Save to my passport</button><p class="msg" id="ndMsg" role="status"></p>`;
   $("#ndCard").scrollIntoView({behavior:"smooth",block:"start"});
