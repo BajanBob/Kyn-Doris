@@ -42,6 +42,11 @@ input:focus{border-color:var(--orange);outline:none}
 .note{font-size:15px;color:var(--soft);margin:14px 0 0}
 .box{background:#EAF5EE;border:1px solid #BFE0CB;color:#14532D;border-radius:14px;padding:14px 16px;margin:14px 0;font-size:16px}
 .box .t{display:block;font-weight:700}
+#exBox .box{background:#fff;border:2px solid var(--line);color:var(--ink)}
+#exBox .box .t{font-size:18px;margin-bottom:4px}
+#exBox a{color:var(--orange-d);font-weight:700}
+#exBox input{font-size:20px;margin-top:8px}
+#exBox .btn{margin-top:10px;font-size:18px;padding:13px 18px}
 .red{background:#FBE3E0;border-left:8px solid var(--red);color:#8A1C15;border-radius:12px;padding:12px 16px;font-weight:700;margin:16px 0 0}
 .qr{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .qr p{margin:0;font-size:15px;color:var(--soft);text-align:center}
@@ -82,6 +87,17 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
       <p class="msg" id="nMsg" role="status"></p>
       <button class="btn" id="nGo" type="submit">Check my number</button>
     </form>
+    <div id="exBox" hidden>
+      <p style="font-weight:700;margin:4px 0 0">You already have a KYN Passport. Choose what fits you:</p>
+      <div class="box"><span class="t">1. My passport is on this device</span>Open the KYN Passport app, or <a href="../passport/">open my passport here</a>, and enter your PIN. Forgot your PIN? Tap <b>Forgot your PIN?</b> on that screen and use your recovery code.</div>
+      <div class="box"><span class="t">2. I'm moving to a new phone and have my old one</span>On your old phone open the <b>Passport</b> tab, scroll down to <b>Security</b> and tap <b>Move to a new phone</b>. Then on this phone <a href="../passport/">open the passport</a> and tap <b>Moving from another phone?</b></div>
+      <div class="box"><span class="t">3. I lost my phone, or forgot my PIN and my recovery code</span>Start again with a new passport. Your old passport will stop working and its readings can't be recovered.
+        <label style="margin:10px 0 0">Your passport code (the one you wrote down)<input id="rcCode" placeholder="KYN-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <p class="msg" id="rcMsg" role="status"></p>
+        <button class="btn" type="button" id="rcGo">Start again</button>
+        <p class="note" style="margin-top:10px">No passport code? Call the Client Representative on <a href="tel:+12462358080">235-8080</a>. We'll check who you are and reset it for you.</p>
+      </div>
+    </div>
     <button class="btn ghost" type="button" id="back">Choose a different device</button>
     <p class="note">Your number is used only to check that you're a TriSecure member and have one passport. It is stored only in scrambled form.</p>
   </section>
@@ -137,13 +153,26 @@ $("fNrn").onsubmit=async e=>{e.preventDefault();const m=$("nMsg");m.className="m
   const a=digits($("n1").value),b=digits($("n2").value);
   if(a.length!==10){m.textContent="A National Registration Number has 10 digits.";return}
   if(a!==b){m.textContent="The two numbers don't match. Please type it again.";$("n2").value="";$("n2").focus();return}
-  $("nGo").disabled=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
+  $("nGo").disabled=true;$("exBox").hidden=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
   try{const r=await fetch(API+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:a})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){m.className="msg";m.textContent=j.code==="exists"?"This number already has a KYN Passport. Moving to a new phone? Open the app on your old phone: Passport › Security › Move to a new phone. Or call 235-8080.":j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
+    if(!r.ok&&j.code==="exists"){m.className="msg";m.textContent="This number already has a KYN Passport.";lastNrn=a;$("exBox").hidden=false;$("nGo").disabled=false;setTimeout(()=>$("exBox").scrollIntoView({behavior:"smooth",block:"start"}),50);return}
+    if(!r.ok){m.className="msg";m.textContent=j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
     $("n1").value="";$("n2").value="";showGo(j.token)}
   catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 235-8080."}
   $("nGo").disabled=false};
+let lastNrn="";
+$("rcGo").onclick=async()=>{const m=$("rcMsg");m.className="msg";
+  const c=$("rcCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!/^KYN[A-Z0-9]{12}$/.test(c)){m.textContent="Your passport code looks like KYN-XXXX-XXXX-XXXX.";return}
+  if(!lastNrn){m.textContent="Please check your National Registration Number again first.";return}
+  $("rcGo").disabled=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
+  try{const r=await fetch(API+"/restart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:lastNrn,code:c})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){m.className="msg";m.textContent=j.code==="bad_code"?"That passport code doesn't match this number. Check it, or call 235-8080.":j.code==="rate"?"Too many tries. Please wait an hour or call 235-8080.":(j.error||"Something went wrong. Please try again.");$("rcGo").disabled=false;return}
+    m.textContent="";$("rcCode").value="";$("exBox").hidden=true;$("nMsg").textContent="";$("n1").value="";$("n2").value="";lastNrn="";showGo(j.token)}
+  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 235-8080."}
+  $("rcGo").disabled=false};
 function showGo(token){
   const link=location.origin+"/passport/?t="+encodeURIComponent(token);
   ["goIos","goAndroid","goWindows"].forEach(id=>$(id).hidden=true);

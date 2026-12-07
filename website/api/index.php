@@ -73,12 +73,30 @@ case 'check': {
     rate($db, $ip, 'check', 30);
     $nrn = nrn_from($body); $h = kyn_hash($nrn);
     $reg = registration($db, $h);
+    if ($reg && $reg['status'] === 'claimed') {                 // code made but passport never saved: let them finish, same code
+        $token = bin2hex(random_bytes(16));
+        $db->prepare('INSERT INTO tokens (token, h, last4, created, code) VALUES (?, ?, ?, ?, ?)')->execute([$token, $h, substr($nrn, -4), time(), $reg['code']]);
+        out(['ok' => true, 'token' => $token, 'plan' => $reg['plan'] ?? 'TriSecure', 'resume' => true]);
+    }
     if ($reg && $reg['status'] !== 'invited') fail('exists', 'This National Registration Number already has a KYN Passport.', 409);
     $el = eligible($db, $h);
     if (!$reg && !$el) fail('not_eligible', 'We can\'t find this number on an eligible plan.', 404);
     $token = bin2hex(random_bytes(16));
     $db->prepare('INSERT INTO tokens (token, h, last4, created) VALUES (?, ?, ?, ?)')->execute([$token, $h, substr($nrn, -4), time()]);
     out(['ok' => true, 'token' => $token, 'plan' => $el['plan'] ?? 'TriSecure']);
+}
+
+case 'restart': {                                               // lost phone, or forgot PIN and recovery code: prove it with the passport code
+    rate($db, $ip, 'restart', 8);
+    $nrn = nrn_from($body); $h = kyn_hash($nrn);
+    $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($body['code'] ?? '')));
+    if (strlen($code) === 15 && str_starts_with($code, 'KYN')) $code = 'KYN-' . substr($code, 3, 4) . '-' . substr($code, 7, 4) . '-' . substr($code, 11, 4);
+    $reg = registration($db, $h);
+    if (!$reg || !hash_equals((string)$reg['code'], $code)) fail('bad_code', 'That passport code doesn\'t match this number.', 403);
+    $db->prepare("UPDATE reg SET status = 'void' WHERE id = ?")->execute([$reg['id']]);
+    $token = bin2hex(random_bytes(16));
+    $db->prepare('INSERT INTO tokens (token, h, last4, created) VALUES (?, ?, ?, ?)')->execute([$token, $h, substr($nrn, -4), time()]);
+    out(['ok' => true, 'token' => $token, 'plan' => $reg['plan'] ?? 'TriSecure']);
 }
 
 case 'enrol/claim': {

@@ -84,9 +84,15 @@ if ($post && $a === 'invites') {
     }
 }
 if ($post && $a === 'free') {
-    $code = strtoupper(trim((string)($_POST['code'] ?? '')));
-    $q = $db->prepare("UPDATE reg SET status = 'void' WHERE code = ? AND status <> 'void'"); $q->execute([$code]);
-    $msg = $q->rowCount() ? "$code is now void. That person can sign up again for a new code." : "No live passport with code $code."; $bad = !$q->rowCount();
+    $in = strtoupper(trim((string)($_POST['code'] ?? ''))); $digits = preg_replace('/\D/', '', $in);
+    if (strlen($digits) === 10 && !str_starts_with($in, 'KYN')) {          // a National Registration Number
+        $q = $db->prepare("UPDATE reg SET status = 'void' WHERE h = ? AND status <> 'void'"); $q->execute([kyn_hash($digits)]);
+        $what = 'National Registration Number ending ' . substr($digits, -4);
+    } else {
+        $q = $db->prepare("UPDATE reg SET status = 'void' WHERE code = ? AND status <> 'void'"); $q->execute([$in]);
+        $what = $in;
+    }
+    $msg = $q->rowCount() ? "The passport for $what is now void. That person can sign up again for a new code." : "No live passport for $what."; $bad = !$q->rowCount();
 }
 if ($a === 'export' && $post) {
     header('Content-Type: text/csv; charset=utf-8');
@@ -120,8 +126,8 @@ page('KYN Passport Registry', $open . '<div class="tiles">' . $tiles . '</div>
 <label class="row"><input type="checkbox" name="replace" value="1"> Replace the current list</label><button>Load list</button></form>
 <h2>Names Miner invitations</h2><p>Load <b>KynCodes-invites.csv</b> from server/tools/make-invitations.js. Run that tool with the NRN key shown at the bottom of this page.</p>
 <form method="post" enctype="multipart/form-data">' . $f . '<input type="hidden" name="a" value="invites"><input type="file" name="f" accept=".csv,text/csv" required><button>Load invitations</button></form>
-<h2>Free a number</h2><p>When someone lost their phone and recovery code, void their old passport code so they can sign up again.</p>
-<form method="post" class="inline">' . $f . '<input type="hidden" name="a" value="free"><input name="code" placeholder="KYN-XXXX-XXXX-XXXX" required><button>Void this code</button></form>
+<h2>Free a number</h2><p>When someone lost their phone, or forgot both their PIN and recovery code, and does not have their passport code either: check who they are, then void their old passport here so they can sign up again. Enter their passport code <b>or</b> their 10-digit National Registration Number.</p>
+<form method="post" class="inline">' . $f . '<input type="hidden" name="a" value="free"><input name="code" placeholder="KYN-XXXX-XXXX-XXXX or 660101-0001" required><button>Void old passport</button></form>
 <details><summary>NRN key for the office tools (keep secret)</summary><p class="mono">' . $h($cfg['nrn_key']) . '</p></details>
 <form method="post" class="inline">' . $f . '<input type="hidden" name="a" value="logout"><button class="ghost">Log out</button></form>', $msg, $bad);
 

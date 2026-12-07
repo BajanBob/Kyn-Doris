@@ -110,7 +110,7 @@ label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--mu
 input,select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;width:100%;min-width:0;font-size:16px}
 .btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--p);color:var(--p-ink);min-height:44px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.ghost{background:transparent;color:var(--crit);border:1.5px dashed var(--crit)}
-.btn.alt{background:var(--s);color:var(--ink)}
+.btn.alt{background:var(--s);color:var(--s-ink,var(--ink))}
 .btn.wa{background:var(--wa);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -805,9 +805,12 @@ const monthTheme=d=>THEMES.find(t=>t.id===MONTHLY[(d.getFullYear()*12+d.getMonth
 let preview=null,themeMonth="";
 function applyMonthly(force){const now=new Date();const key=now.getFullYear()+"-"+now.getMonth();
   if(!force&&key===themeMonth)return;themeMonth=key;applyTheme(preview||monthTheme(now));buildPicker()}
+function inkFor(hex){const h=String(hex).replace("#","");if(h.length<6)return "#14211b";
+  const c=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
+  const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];return L>0.22?"#14211b":"#ffffff"}
 function applyTheme(t){
   theme=t;const R=document.documentElement.style;
-  R.setProperty("--p",t.p);R.setProperty("--p-ink",t.ink);R.setProperty("--s",t.s);R.setProperty("--ground",t.ground);R.setProperty("--head-grad",t.grad);
+  R.setProperty("--p",t.p);R.setProperty("--p-ink",t.ink);R.setProperty("--s",t.s);R.setProperty("--s-ink",inkFor(t.s));R.setProperty("--ground",t.ground);R.setProperty("--head-grad",t.grad);
   document.querySelectorAll(".th").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===t.id));
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t.p;if(S)renderChart();renderQR();
 }
@@ -1029,7 +1032,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre13";
+const APP_VERSION="1.1.0-pre14";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
