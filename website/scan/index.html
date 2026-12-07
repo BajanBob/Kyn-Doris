@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>KYN Passport Reader</title>
+<link rel="icon" href="../passport/icon-192.png">
+<style>
+:root{--ink:#2A1A0E;--soft:#6B5A48;--cream:#FBF6EE;--card:#fff;--line:#EADFCF;--or:#E87722;--ok:#1E7A4C;--warn:#B7791F;--hi:#C2410C;--crit:#B91C1C}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:#2A1A0E;color:#FBF6EE;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header img{width:36px;height:36px;border-radius:9px}header b{font-size:18px}header span{display:block;font-size:12px;color:#F0A35E;letter-spacing:.08em}
+main{max-width:620px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 10px}p{margin:0 0 10px}.sub{color:var(--soft)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 18px;background:var(--or);color:#fff;cursor:pointer;width:100%}
+.alt{background:#F3E8D8;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+textarea,input{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
+input#pin{font-size:26px;letter-spacing:.4em;text-align:center}
+label{display:block;font-weight:600;margin:10px 0 6px}
+video{width:100%;border-radius:12px;background:#000;display:block}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0 0;font-weight:600}
+.bad{background:#FDECEC;color:var(--crit)}.good{background:#E8F5EE;color:var(--ok)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
+ul{list-style:none;padding:0;margin:12px 0 0}li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-left:6px}
+.c-n{background:var(--ok)}.c-b{background:var(--warn)}.c-h{background:var(--hi)}.c-c{background:var(--crit)}
+.d{color:var(--soft);font-size:13px;font-weight:400}
+.small{font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><img src="../passport/icon-192.png" alt=""><div><b>KYN Passport Reader</b><span>FOR CLINICS AND PHARMACIES</span></div></header>
+<main>
+  <div class="card" id="stepGet">
+    <h1>Read a KYN Health Passport</h1>
+    <p class="sub">Scan the QR code on the member's passport screen, or paste the code they sent you. The member then types their PIN on this screen.</p>
+    <div class="row"><button id="camBtn">Scan with camera</button><button class="alt" id="pasteBtn">Paste the code</button></div>
+    <div id="camBox" hidden style="margin-top:12px"><video id="vid" playsinline muted></video><p class="small" style="margin-top:8px">Hold the passport QR code steady inside the picture.</p><button class="alt" id="camStop">Stop camera</button></div>
+    <div id="pasteBox" hidden><label for="paste">Passport code (starts with KYN1.)</label><textarea id="paste" placeholder="KYN1.…"></textarea><button id="pasteGo" style="margin-top:10px">Continue</button></div>
+    <p class="msg bad" id="getErr" hidden></p>
+  </div>
+
+  <div class="card" id="stepPin" hidden>
+    <h2>Passport found</h2>
+    <p class="sub">Hand the device to the member. They type their 6-digit KYN PIN.</p>
+    <label for="pin">Member's PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <button id="open" style="margin-top:12px">Open passport</button>
+    <p class="msg bad" id="pinErr" hidden></p>
+    <button class="alt" id="cancel1" style="margin-top:10px">Start again</button>
+  </div>
+
+  <div class="card" id="stepShow" hidden>
+    <p class="msg good" style="margin:0 0 14px">Opened on this device for this visit only. Nothing is sent or saved.</p>
+    <dl id="who"></dl>
+    <h2 style="margin-top:16px">Latest readings</h2>
+    <ul id="reads"></ul>
+    <button id="done" style="margin-top:16px">Finish visit and clear</button>
+    <p class="small" style="margin-top:8px">This screen clears itself after 10 minutes.</p>
+  </div>
+
+  <p class="small">The passport is protected with AES-256 encryption and is opened right here in this browser. The code is never sent to KYN or anyone else. Help: KYN Health Passport 235-8080 · passports@kynpharmacy.com</p>
+</main>
+<script src="jsQR.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function kek(pin,salt){const b=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},b,{name:"AES-GCM",length:256},false,["decrypt"])}
+const gdec=async(k,iv,ct)=>new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct));
+async function openPayload(p,pin){const raw=b64(p.replace(/^KYN1\./,""));
+  const key=await gdec(await kek(pin,raw.slice(0,16)),raw.slice(16,28),raw.slice(28,76));
+  const k=await crypto.subtle.importKey("raw",key,{name:"AES-GCM"},false,["decrypt"]);
+  return JSON.parse(dec.decode(await gdec(k,raw.slice(76,88),raw.slice(88))))}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=iso=>{if(!iso)return"";const d=new Date(iso+"T00:00:00");return isNaN(d)?esc(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const age=iso=>{const b=new Date(iso+"T00:00:00"),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const M={bp:["Blood pressure","mmHg"],glu:["Fasting glucose","mmol/L"],pulse:["Pulse","bpm"],chol:["Total cholesterol","mmol/L"],spo2:["Oxygen (SpO2)","%"]};
+const L={n:"Normal",b:"Watch",h:"See doctor",c:"Danger"};
+let payload="",fails=0,lockUntil=0,timer=0,stream=null,scanning=false;
+
+function extract(t){t=(t||"").trim().replace(/\s+/g,"");const i=t.indexOf("KYN1.");if(i<0)return"";const p=t.slice(i).split(/[^A-Za-z0-9._-]/)[0];return /^KYN1\.[A-Za-z0-9_-]{120,}$/.test(p)?p:""}
+function show(id){["stepGet","stepPin","stepShow"].forEach(s=>$(s).hidden=s!==id)}
+function got(p){payload=p;stopCam();$("getErr").hidden=true;show("stepPin");$("pin").value="";$("pin").focus()}
+function reset(){payload="";$("who").innerHTML="";$("reads").innerHTML="";$("paste").value="";$("pin").value="";clearTimeout(timer);show("stepGet");$("pasteBox").hidden=true}
+
+// Arrived from the member's QR link: the code is after # and never reaches the server.
+if(location.hash.length>10){const p=extract(decodeURIComponent(location.hash.slice(1)));history.replaceState(null,"",location.pathname);if(p)got(p);else{$("getErr").textContent="That link doesn't hold a KYN passport.";$("getErr").hidden=false}}
+
+$("pasteBtn").onclick=()=>{stopCam();$("pasteBox").hidden=false;$("paste").focus()};
+$("pasteGo").onclick=()=>{const p=extract($("paste").value);if(p)got(p);else{$("getErr").textContent="That doesn't look like a KYN passport code. It starts with KYN1.";$("getErr").hidden=false}};
+$("camBtn").onclick=async()=>{$("pasteBox").hidden=true;$("getErr").hidden=true;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}
+  catch(e){$("getErr").textContent="The camera couldn't start. Allow camera access, or use Paste the code.";$("getErr").hidden=false;return}
+  const v=$("vid");v.srcObject=stream;await v.play();$("camBox").hidden=false;scanning=true;
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  const tick=()=>{if(!scanning)return;if(v.readyState>=2){const w=Math.min(v.videoWidth,1280),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
+      const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});if(r){const p=extract(r.data);if(p){got(p);return}}}
+    requestAnimationFrame(tick)};tick()};
+function stopCam(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("camBox").hidden=true}
+$("camStop").onclick=stopCam;
+
+$("open").onclick=async()=>{const pin=$("pin").value.trim(),e=$("pinErr");e.hidden=true;
+  if(Date.now()<lockUntil){e.textContent="Too many tries. Please wait a moment and try again.";e.hidden=false;return}
+  if(!/^\d{6}$/.test(pin)){e.textContent="The PIN is 6 digits.";e.hidden=false;return}
+  $("open").disabled=true;$("open").textContent="Opening…";
+  try{const p=await openPayload(payload,pin);$("pin").value="";fails=0;render(p)}
+  catch(err){fails++;$("pin").value="";if(fails>=5){lockUntil=Date.now()+60000;fails=0}e.textContent="That PIN didn't open the passport. Please try again.";e.hidden=false}
+  $("open").disabled=false;$("open").textContent="Open passport"};
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")$("open").click()});
+
+function render(p){
+  const rows=[["Name",esc(p.n)],["Sex",p.s==="F"?"Female":p.s==="M"?"Male":esc(p.s)],["Date of birth",fmt(p.d)],["Age",p.d?age(p.d)+" years":""],
+    ["Mobile",p.ph?`<a href="tel:${esc(p.ph)}">${esc(p.ph)}</a>`:"Not given"],["Doctor",p.dr==="none"?"No regular doctor":esc(p.dr||"Not given")],
+    ["Passport code",esc(p.c)],["Valid to",fmt(p.e)]];
+  $("who").innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  const r=Object.entries(p.r||{});
+  $("reads").innerHTML=r.length?r.map(([m,[v,s,d]])=>`<li><span>${esc((M[m]||[m])[0])}<br><span class="d">${fmt(d)}</span></span><span>${esc(v)} ${esc((M[m]||["",""])[1])}<span class="chip c-${esc(s)}">${L[s]||""}</span></span></li>`).join(""):`<li><span class="d">No readings recorded yet.</span></li>`;
+  show("stepShow");clearTimeout(timer);timer=setTimeout(reset,600000)}
+$("done").onclick=reset;$("cancel1").onclick=reset;
+addEventListener("pagehide",reset);
+</script>
+</body></html>

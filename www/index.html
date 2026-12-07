@@ -446,7 +446,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <h2>My passport</h2>
         <div class="secure">AES-256-GCM encrypted <i id="fp">key -</i></div>
         <div id="qr" aria-label="Encrypted passport QR code"></div>
-        <p class="note" style="text-align:center">This QR holds your encrypted passport. A clinic can read it only after you enter your PIN on their scanner.</p>
+        <p class="note" style="text-align:center">This QR holds your encrypted passport. A clinic scans it with any phone camera, then you type your PIN on their screen to open it.</p>
         <dl class="kv">
           <dt>Name</dt><dd class="pv" id="pName">-</dd>
           <dt>Sex</dt><dd class="pv" id="pSex">-</dd>
@@ -925,7 +925,7 @@ function renderPass(){
 }
 function renderQR(){
   const el=$("qr");if(!el)return;el.innerHTML="";if(!qrPayload)return;
-  if(window.QRCode){try{new QRCode(el,{text:qrPayload,width:190,height:190,colorDark:"#14211b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L})}catch(e){el.textContent="QR too large"}}
+  if(window.QRCode){try{new QRCode(el,{text:"https://www.kynpharmacy.com/scan/#"+qrPayload,width:190,height:190,colorDark:"#14211b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L})}catch(e){el.textContent="QR too large"}}
   else el.textContent="Encrypted QR ("+qrPayload.length+" characters)";
   $("payloadTxt").textContent=qrPayload;
 }
@@ -1046,7 +1046,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre10";
+const APP_VERSION="1.1.0-pre11";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
