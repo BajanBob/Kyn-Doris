@@ -80,7 +80,7 @@ export async function post_invite(request) {
     if (!codeOK(code)) return out(badRequest, { error: 'bad code', code: 'bad_code' });
     if (nrn.length !== 10) return out(badRequest, { error: 'NRN must have 10 digits', code: 'bad_nrn' });
     const ip = (request.headers['x-forwarded-for'] || 'ip').split(',')[0];
-    if (await limited('ip:' + ip, 20) || await limited('code:' + code, 5)) return out(forbidden, { error: 'Too many tries. Please call 230-6120.', code: 'rate' });
+    if (await limited('ip:' + ip, 20) || await limited('code:' + code, 5)) return out(forbidden, { error: 'Too many tries. Please call 235-8080.', code: 'rate' });
 
     const c = (await wixData.query('KynCodes').eq('code', code).limit(1).find(OPT)).items[0];
     if (!c || !['invited', 'assigned'].includes(c.status)) {
@@ -105,7 +105,7 @@ export async function post_enrol(request) {
     const nrn = String(b && b.nrn || '').replace(/\D/g, '');
     if (nrn.length !== 10) return out(badRequest, { error: 'NRN must have 10 digits', code: 'bad_nrn' });
     const ip = (request.headers['x-forwarded-for'] || 'ip').split(',')[0];
-    if (await limited('ip:' + ip, 20)) return out(forbidden, { error: 'Too many tries. Please call 230-6120.', code: 'rate' });
+    if (await limited('ip:' + ip, 20)) return out(forbidden, { error: 'Too many tries. Please call 235-8080.', code: 'rate' });
 
     const h = await nrnHash(nrn);
     // 1. Already enrolled?

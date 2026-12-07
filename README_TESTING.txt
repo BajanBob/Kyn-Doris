@@ -23,4 +23,4 @@ iPHONE and iPAD (one app supports both)
  The .ipa in the release is unsigned and is for re-signing only.
 
 Nurse Doris is not a doctor and does not diagnose. In an emergency, call 511.
-Help: KYN Representative · 230-6120 · passports@kynpharmacy.com
+Help: Client Representative · 235-8080 · passports@kynpharmacy.com

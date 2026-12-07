@@ -57,7 +57,7 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
 </style>
 </head>
 <body>
-<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="tel:+12462306120">230-6120</a></div></header>
+<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="tel:+12462358080">235-8080</a></div></header>
 <main>
   <div class="steps" aria-hidden="true"><i id="s1" class="on"></i><i id="s2"></i><i id="s3"></i></div>
 
@@ -119,7 +119,7 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
     </div>
   </div>
 
-  <p class="note" style="text-align:center">Help: KYN Representative · <a href="tel:+12462306120">230-6120</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a></p>
+  <p class="note" style="text-align:center">Help: Client Representative · <a href="tel:+12462358080">235-8080</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a><br>TriSecure plan questions: <a href="tel:+12462306120">230-6120</a> · WhatsApp: <a href="https://wa.me/12462306120">230-6120</a></p>
 </main>
 <script>
 "use strict";
@@ -139,9 +139,9 @@ $("fNrn").onsubmit=async e=>{e.preventDefault();const m=$("nMsg");m.className="m
   $("nGo").disabled=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
   try{const r=await fetch(API+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:a})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){m.className="msg";m.textContent=j.code==="exists"?"This number already has a KYN Passport. Moving to a new phone? Open the app on your old phone: Passport › Security › Move to a new phone. Or call 230-6120.":j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
+    if(!r.ok){m.className="msg";m.textContent=j.code==="exists"?"This number already has a KYN Passport. Moving to a new phone? Open the app on your old phone: Passport › Security › Move to a new phone. Or call 235-8080.":j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
     $("n1").value="";$("n2").value="";showGo(j.token)}
-  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 230-6120."}
+  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 235-8080."}
   $("nGo").disabled=false};
 function showGo(token){
   const link=location.origin+"/passport/?t="+encodeURIComponent(token);
@@ -164,8 +164,8 @@ const QA=[
   ["Which device?","Choose the phone or computer you'll keep with you. Your passport is saved only there. iPhone and iPad work in Safari; Android works in Chrome or the KYN app; Windows has the KYN program."],
   ["Is my information safe?","Yes. Your health details stay on your own device, locked with your PIN. The KYN registry only checks your number and keeps it in scrambled form. KYN and TriSecure never see your readings."],
   ["No regular doctor?","That's fine. On the next screen tick “I don't have a regular doctor yet”. You can add one later under Passport."],
-  ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Call the KYN Representative on 230-6120 and we'll help."],
-  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call 230-6120 and we'll sort it out."],
+  ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Call the Client Representative on 235-8080 and we'll help."],
+  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call TriSecure on 230-6120."],
   ["What does it cost?","Nothing. The KYN Health Passport is a TriSecure member benefit, at no cost to you."]];
 function doris(step){$("dSay").textContent=" "+DORIS[step];$("dAns").hidden=true;
   const pick=step===1?[2,3,7]:step===2?[0,1,3,5,6]:[4,3,5];
