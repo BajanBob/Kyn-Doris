@@ -247,6 +247,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <form id="setupForm" hidden>
           <label class="full" id="sCodeRow">Your passport code<input id="sCode" value="" autocomplete="off" placeholder="KYN-XXXX-XXXX-XXXX"></label>
           <label class="full" id="sNrnRow" hidden>Your National Registration Number (to confirm this code is yours)<input id="sNrn" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="000000-0000"></label>
+          <div class="full joinbox" id="sDoris"><b>Nurse Doris</b><span id="sDorisSay">I'm here if you need me. Tap a question.</span>
+            <div class="nd-chips" style="margin-top:8px"><button type="button" class="nd-chip" data-h="doc">Why my doctor?</button><button type="button" class="nd-chip" data-h="nodoc">No regular doctor?</button><button type="button" class="nd-chip" data-h="pin">Choosing a PIN</button><button type="button" class="nd-chip" data-h="hw">Don't know my height or weight?</button><button type="button" class="nd-chip" data-h="safe">Is this safe?</button></div></div>
           <label class="full">Full name *<input id="sName" value="Jane Doe" autocomplete="off"></label>
           <label>Sex<select id="sSex"><option value="Female">Female</option><option value="Male">Male</option></select></label>
           <label>Date of birth *<input id="sDob" type="date" value="1980-03-14"></label>
@@ -943,6 +945,12 @@ function readContact(p){const v=id=>($(p+id).value||"").trim();const tel=t=>t.re
   return {phone,email,doctor:none?{none:true}:{name:v("DocName"),place:v("DocPlace"),phone:v("DocPhone")}}}
 function docToggle(p){const off=$(p+"NoDoc").checked;["DocName","DocPlace","DocPhone"].forEach(id=>{$(p+id).disabled=off;if(off)$(p+id).value=""})}
 $("sNoDoc").onchange=()=>docToggle("s");
+const SETUP_HELP={doc:"When a reading needs attention, I show your doctor's number so you can call in one tap, and a clinic can see who your doctor is when you unlock your QR code.",
+  nodoc:"No problem. Tick “I don't have a regular doctor yet” below. You can add one later under Passport › Change my details.",
+  pin:"Pick 6 digits you'll remember but others won't guess: not your birthday or 123456. You type it twice so a slip doesn't lock you out. Your PIN is the only key to your passport.",
+  hw:"Your best guess is fine. KYN Pharmacy can measure you, and you can update it any time.",
+  safe:"Yes. Everything you enter here is saved only on this device, locked with your PIN. KYN and TriSecure never receive it."};
+$("sDoris").onclick=e=>{const b=e.target.closest("button[data-h]");if(b)$("sDorisSay").textContent=SETUP_HELP[b.dataset.h]};
 function step(k,state){const li=document.querySelector(`#saveSteps [data-k="${k}"]`);li.className=state}
 $("setupForm").onsubmit=async e=>{
   e.preventDefault();const m=$("setupMsg");m.textContent="";
@@ -1038,7 +1046,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre7";
+const APP_VERSION="1.1.0-pre8";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;

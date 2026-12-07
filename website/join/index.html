@@ -47,6 +47,13 @@ input:focus{border-color:var(--orange);outline:none}
 .qr p{margin:0;font-size:15px;color:var(--soft);text-align:center}
 ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
 [hidden]{display:none!important}
+.doris{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #F3D9BF;border-radius:18px;padding:14px;margin:16px 0 0}
+.doris .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:17px}
+.doris .say{font-size:16px;margin:0}.doris .say b{display:block;font-family:'Rubik',Arial,sans-serif;font-size:15px;color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{font:inherit;font-size:15px;background:#FBF6EE;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.chips button:hover,.chips button:focus-visible{border-color:var(--orange);outline:none}
+.ans{background:#FBF6EE;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:16px}
 </style>
 </head>
 <body>
@@ -103,6 +110,15 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
     <div class="qr" id="qrBox"><div id="qr"></div><p id="qrTxt">Not on that device right now? Scan this with it to carry on there. This link works for 7 days.</p></div>
   </section>
 
+  <div class="doris" aria-live="polite">
+    <div class="av" aria-hidden="true">ND</div>
+    <div style="flex:1">
+      <p class="say"><b>Nurse Doris</b><span id="dSay"></span></p>
+      <div class="chips" id="dChips"></div>
+      <div class="ans" id="dAns" hidden></div>
+    </div>
+  </div>
+
   <p class="note" style="text-align:center">Help: KYN Representative · <a href="tel:+12462306120">230-6120</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a></p>
 </main>
 <script>
@@ -112,7 +128,7 @@ const API="/api";
 let device="";
 const fmt=v=>{const d=String(v).replace(/\D/g,"").slice(0,10);return d.length>6?d.slice(0,6)+"-"+d.slice(6):d};
 const digits=v=>String(v).replace(/\D/g,"");
-function stepTo(n){["pDevice","pNrn","pGo"].forEach((id,i)=>$(id).hidden=i!==n-1);[1,2,3].forEach(i=>$("s"+i).className=i<=n?"on":"");window.scrollTo(0,0)}
+let stepTo=function(n){["pDevice","pNrn","pGo"].forEach((id,i)=>$(id).hidden=i!==n-1);[1,2,3].forEach(i=>$("s"+i).className=i<=n?"on":"");window.scrollTo(0,0)};
 document.querySelectorAll(".dev button").forEach(b=>b.onclick=()=>{device=b.dataset.d;stepTo(2);setTimeout(()=>$("n1").focus(),50)});
 $("back").onclick=()=>stepTo(1);
 ["n1","n2"].forEach(id=>$(id).addEventListener("input",e=>e.target.value=fmt(e.target.value)));
@@ -137,6 +153,26 @@ function showGo(token){
   if(window.QRCode&&device!=="windows"){try{new QRCode(q,{text:link,width:170,height:170,colorDark:"#2A1A0E",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
   $("qrBox").hidden=device==="windows";
   stepTo(3)}
+/* Nurse Doris: a friendly guide for each step, with answers to common sign-up questions. */
+const DORIS={
+  1:"Hello, I'm Nurse Doris. I'll walk you through this; it takes about 3 minutes. First, pick the device you'll keep your passport on: the one you usually carry.",
+  2:"Now your National Registration Number: the 10 digits on your ID card. Type it twice so we're sure it's right.",
+  3:"Well done, you're confirmed! Tap Continue. Then add your details and your doctor, choose a PIN, tick the health information box and tap Save. Remember to write down your passport code and recovery code."};
+const QA=[
+  ["Where is my NRN?","It's the 10-digit National Registration Number on your Barbados ID card, written like 800314-0123. The first six digits are your date of birth."],
+  ["Why type it twice?","So a small typing slip doesn't stop you. If the two don't match, I'll ask you to type it again."],
+  ["Which device?","Choose the phone or computer you'll keep with you. Your passport is saved only there. iPhone and iPad work in Safari; Android works in Chrome or the KYN app; Windows has the KYN program."],
+  ["Is my information safe?","Yes. Your health details stay on your own device, locked with your PIN. The KYN registry only checks your number and keeps it in scrambled form. KYN and TriSecure never see your readings."],
+  ["No regular doctor?","That's fine. On the next screen tick “I don't have a regular doctor yet”. You can add one later under Passport."],
+  ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Call the KYN Representative on 230-6120 and we'll help."],
+  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call 230-6120 and we'll sort it out."],
+  ["What does it cost?","Nothing. The KYN Health Passport is a TriSecure member benefit, at no cost to you."]];
+function doris(step){$("dSay").textContent=" "+DORIS[step];$("dAns").hidden=true;
+  const pick=step===1?[2,3,7]:step===2?[0,1,3,5,6]:[4,3,5];
+  $("dChips").innerHTML=pick.map(i=>`<button type="button" data-q="${i}">${QA[i][0]}</button>`).join("")}
+$("dChips").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;const [q,a]=QA[+b.dataset.q];$("dAns").innerHTML="";const t=document.createElement("div");t.innerHTML="<b></b><br>";t.querySelector("b").textContent=q;t.append(a);$("dAns").append(t);$("dAns").hidden=false};
+const _stepTo=stepTo;stepTo=function(n){_stepTo(n);doris(n)};
+doris(1);
 // Preselect nothing: the person chooses. Personal links from KYN (…/join?code=) go straight to the passport.
 </script>
 </body>
