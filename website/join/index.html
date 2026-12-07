@@ -166,8 +166,7 @@ const QA=[
   ["Is my information safe?","Yes. Your health details stay on your own device, locked with your PIN. The KYN registry only checks your number and keeps it in scrambled form. KYN and TriSecure never see your readings."],
   ["No regular doctor?","That's fine. On the next screen tick “I don't have a regular doctor yet”. You can add one later under Passport."],
   ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Call the Client Representative on 235-8080 and we'll help."],
-  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call TriSecure on 230-6120."],
-  ["What does it cost?","Nothing. The KYN Health Passport is a TriSecure member benefit, at no cost to you."]];
+  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call TriSecure on 230-6120."]];
 function doris(step){$("dSay").textContent=" "+DORIS[step];$("dAns").hidden=true;
   const pick=step===1?[2,3,7]:step===2?[0,1,3,5,6]:[4,3,5];
   $("dChips").innerHTML=pick.map(i=>`<button type="button" data-q="${i}">${QA[i][0]}</button>`).join("")}

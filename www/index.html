@@ -460,7 +460,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <dt>Activated</dt><dd id="pAct">-</dd>
           <dt>Expires</dt><dd id="pExp">-</dd>
           <dt>Status</dt><dd id="pStat">-</dd>
-          <dt>Paid by</dt><dd id="pPaid">Insurer Wellness Benefit</dd>
+          <dt>Provided by</dt><dd id="pPaid">Insurer Wellness Benefit</dd>
           <dt>Registry</dt><dd id="pReg">-</dd>
         </dl>
       </div>
@@ -693,7 +693,7 @@ const KYN_WA="12462306120";
 if(CLIENT)document.documentElement.classList.add("client");
 const TODAY=CLIENT?new Date():new Date("2026-11-26T12:00:00");
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const TIERS={basic:{name:"Basic",price:"$75"},plus:{name:"Plus",price:"$120"}};
+const TIERS={basic:{name:"Basic"},plus:{name:"Plus"}};
 const RANK={normal:0,borderline:1,high:2,critical:3};
 const LABEL={normal:"Normal",borderline:"Watch",high:"See doctor",critical:"Danger"};
 const $=id=>document.getElementById(id);
@@ -835,8 +835,8 @@ function render(){
   const app=$("app");app.classList.toggle("danger",worst==="critical");app.classList.toggle("good",worst==="normal"&&S.data.length>0);
   let b;
   if(worst==="critical") b=`<div class="banner crit"><h3>Urgent: dangerous reading</h3><p>${MEAS[worstR.m].name} <span class="num">${valTxt(worstR)} ${MEAS[worstR.m].unit}</span>. Seek medical care now. Ambulance: <b>511</b>.</p></div>`;
-  else if(!S.data.length) b=`<div class="banner mon"><h3>Welcome to your KYN Passport</h3><p>Add your first reading from the Add tab, or get a free blood pressure and sugar check at KYN Pharmacy.</p></div>`;
-  else if(worst==="normal") b=`<div class="banner ok"><h3>All your numbers are in range</h3><p>Keep it up. Next free check at KYN Pharmacy any time.</p></div>`;
+  else if(!S.data.length) b=`<div class="banner mon"><h3>Welcome to your KYN Passport</h3><p>Add your first reading from the Add tab, or get your blood pressure and sugar checked at KYN Pharmacy.</p></div>`;
+  else if(worst==="normal") b=`<div class="banner ok"><h3>All your numbers are in range</h3><p>Keep it up. Pop in to KYN Pharmacy for a check any time.</p></div>`;
   else b=`<div class="banner ${worst==="high"?"warn":"mon"}"><h3>${worst==="high"?"See a doctor within 24 hours":"A few readings need watching"}</h3><p>${MEAS[worstR.m].name} is ${LABEL[worst].toLowerCase()} at <span class="num">${valTxt(worstR)}</span>. You'll get a weekly reminder until it's back in range.</p></div>`;
   $("banner").innerHTML=b;
   if(!latestOf(sel))sel=Object.keys(MEAS).find(m=>latestOf(m))||"bp";
@@ -874,7 +874,7 @@ function renderWA(worst,r){
   if(worst==="critical"){rule=`Danger: immediate alert, then daily until a clinician marks it reviewed. ${via}.`;
     html=day.map(d=>`<div class="bubble red"><b>${tag} URGENT</b><br>Your Health Passport has an urgent alert. Please seek medical care now or call 511. Open KYN for details.<span class="meta">${d} 08:00</span></div>`).join("");}
   else if(worst==="normal"){rule=`All clear: a monthly reminder to test. ${via}.`;
-    html=`<div class="bubble green"><b>${tag}</b><br>Well done! Pop in for your free monthly check.<span class="meta">1st of month</span></div>`;}
+    html=`<div class="bubble green"><b>${tag}</b><br>Well done! Pop in for your monthly check.<span class="meta">1st of month</span></div>`;}
   else{rule=`Borderline or high: one nudge a week until back in range. ${via}.`;
     html=`<div class="bubble amber"><b>${tag} weekly check-in</b><br>One of your numbers needs watching. Small changes help: less salt, a 30-minute walk, water instead of sweet drinks. Open KYN to log this week's reading.<span class="meta">Mon 09:00</span></div>`;}
   const told=[];
@@ -897,8 +897,8 @@ function renderPass(){
   $("pAct").textContent=fmt(act);$("pExp").textContent=fmt(exp);
   $("pStat").textContent=left===0?"Expired, renew to continue":left<=60?"Active, expiring soon":"Active";
   renderTrustees();
-  const base=[["App, trends and alerts","Readings, trends and reminders","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Free BP and glucose check","Every pharmacy visit","Active"],["10% off wellness products","KYN Pharmacy","Active"],
-    ["Free glucometer / BP monitor","Sponsor-funded, if eligible","Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
+  const base=[["App, trends and alerts","Readings, trends and reminders","Active"],["Nurse Assistant (Nurse Doris)","Symptom check any time","Active"],["Up to two Health Trustees","By WhatsApp, revocable","Active"],["Blood pressure and sugar check","Every KYN Pharmacy visit","Active"],
+    ["Glucometer or blood pressure monitor","If eligible","Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
   $("benefits").innerHTML=base.map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
   if(rawKey)fingerprint(rawKey).then(f=>$("fp").textContent="key "+f);
   const n=outbox().find(x=>x.code===S.pass.code);if(CLIENT&&!KYN_API){const t=`KYN activation: ${S.pass.code} activated on ${fmt(new Date(S.pass.act+"T12:00:00"))}`;$("pReg").innerHTML=`Activated · <a href="https://wa.me/12462306120?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">confirm with KYN on WhatsApp</a>`}
@@ -1029,7 +1029,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre12";
+const APP_VERSION="1.1.0-pre13";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
