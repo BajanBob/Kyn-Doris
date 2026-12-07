@@ -16,6 +16,8 @@ RewriteRule ^join$ /join/ [R=301,L]
 AddType application/manifest+json .webmanifest
 AddType application/vnd.android.package-archive .apk
 AddType application/pdf .pdf
+AddType video/mp4 .mp4
+AddType text/vtt .vtt
 
 <IfModule mod_headers.c>
   <FilesMatch "(sw\.js|index\.html)$">
