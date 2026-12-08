@@ -44,6 +44,12 @@ textarea{min-height:110px;resize:vertical}
 .steps{margin:30px 0 0;border-top:2px solid var(--line);padding-top:22px}
 .steps ol{margin:10px 0 0;padding-left:1.4em}.steps li{margin:0 0 8px}
 .done{border:4px solid var(--green);background:#E8F5EE;border-radius:18px;padding:18px 20px;margin-top:18px}
+.qrc{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:28px;align-items:center;margin-top:24px;border:3px solid var(--ink);border-radius:26px;padding:26px}
+.qrc svg{display:block;width:100%;height:auto}
+.qrc h3{font-size:1.6rem;margin:0 0 10px}.qrc p{margin:0 0 12px}
+.qrc .go{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:var(--ink);font-weight:700;text-decoration:none;border-radius:16px;padding:16px 22px;font-size:1.3rem}
+.qrc-wait{font-size:1.05rem;color:#3D3D3D;margin:0;text-align:center;padding:40px 10px}
+@media(max-width:760px){.qrc{grid-template-columns:1fr;padding:20px}.qrc>div:first-child{max-width:320px;margin:0 auto;width:100%}}
 footer{padding:36px 0 50px;font-size:1.05rem;color:var(--soft)}
 [hidden]{display:none!important}
 @media(max-width:600px){h1{font-size:2.1rem}.times{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -108,6 +114,19 @@ footer{padding:36px 0 50px;font-size:1.05rem;color:var(--soft)}
   </div>
 
   <section class="steps">
+    <h2 style="font-size:1.6rem">Prefer to call or email us yourself?</h2>
+    <div class="qrc">
+      <div id="qrcLabel"><p class="qrc-wait">Loading the QR Contact code…</p></div>
+      <div>
+        <h3>Open our QR Contact code</h3>
+        <p>They're locked inside this code so spammers can't copy them. Scan it with your phone's camera, or tap the button below, and the QR Contact reader opens it for you.</p>
+        <p class="hint" style="margin:0 0 16px">First time? The reader asks for your name and number once, to keep robots and scammers out.</p>
+        <a class="go" id="qrcOpen" href="../qr/" hidden>Open with QR Contact reader</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
     <h2 style="font-size:1.6rem">How it works</h2>
     <ol>
       <li>Choose what you need help with and add the number we can call you on.</li>
@@ -151,5 +170,7 @@ footer{padding:36px 0 50px;font-size:1.05rem;color:var(--soft)}
   });
 })();
 </script>
+<script src="../qr/qrcode-gen.js"></script>
+<script src="../qr/label.js"></script>
 </body>
 </html>
