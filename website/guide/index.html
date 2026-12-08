@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up your passport in 1-2-3 · KYN Health Passport</title>
+<meta name="description" content="A picture-by-picture, spoken guide to setting up your KYN Health Passport in three simple steps.">
+<meta name="theme-color" content="#E8761C">
+<link rel="icon" href="../passport/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500..700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--ink:#2A1A0E;--soft:#5A4636;--cream:#FBF6EE;--orange:#E8761C;--orange-d:#A64B05;--card:#FFFDF9;--line:#E5D6C0;--green:#1E6B3A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.55 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2,h3{font-family:'Rubik',Arial,sans-serif;margin:0;line-height:1.15}
+header{background:var(--ink);color:var(--cream)}
+header .in{max-width:980px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header a{color:var(--cream);text-decoration:none;font-family:'Rubik',Arial,sans-serif;font-weight:700}
+header small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F0A35E}
+main{max-width:980px;margin:0 auto;padding:26px 20px 50px}
+.hero{background:var(--ink);color:var(--cream);border-radius:24px;padding:28px 26px;margin-bottom:22px}
+.hero h1{font-size:34px}
+.hero h1 em{font-style:normal;color:#F0A35E;white-space:nowrap}
+ol.do a{color:var(--orange-d)}
+.hero p{color:#E9D9C4;margin:10px 0 18px;max-width:640px}
+.ready{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.ready li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:19px;border:0;border-radius:999px;padding:14px 24px;background:var(--orange);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.light{background:var(--cream);color:var(--ink)}
+.btn.line{background:none;border:2px solid var(--orange);color:var(--orange-d)}
+.btn svg{width:22px;height:22px;flex:none}
+.step{background:var(--card);border-radius:22px;padding:24px;margin:0 0 20px;box-shadow:0 6px 22px rgba(42,26,14,.08);border:3px solid transparent;transition:border-color .2s}
+.step.playing{border-color:var(--orange)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--orange);color:var(--ink);font:700 30px/58px 'Rubik',Arial,sans-serif;text-align:center}
+.top h2{font-size:27px;flex:1;min-width:200px}
+.top h2 small{display:block;font:400 16px/1.4 'Atkinson Hyperlegible',Verdana,sans-serif;color:var(--soft);margin-top:4px}
+.listen{font-size:17px;padding:11px 20px}
+ol.do{margin:18px 0 0;padding-left:24px}
+ol.do li{margin:0 0 8px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:20px;align-items:start}
+.pics figure{margin:0}
+.pics img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(42,26,14,.12))}
+.pics figcaption{font-size:15px;color:var(--soft);margin-top:8px;text-align:center}
+.tip{background:#EAF5EE;border:1px solid #BFE0CB;color:#14532D;border-radius:14px;padding:12px 16px;margin-top:16px;font-size:17px}
+.tip b{display:block}
+.warn{background:#FBE3E0;border-left:8px solid #B3261E;color:#8A1C15;border-radius:12px;padding:12px 16px;margin-top:16px;font-weight:700}
+.done .num{background:var(--green);color:#fff}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.help div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:17px}
+.help strong{display:block;font-family:'Rubik',Arial,sans-serif}
+.help a{color:var(--orange-d);font-weight:700}
+.player{position:sticky;bottom:12px;margin:0 auto;max-width:560px;background:var(--ink);color:var(--cream);border-radius:999px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
+.player span{flex:1;font-size:16px}
+.player .bar{height:4px;background:rgba(255,255,255,.2);border-radius:4px;margin-top:4px;overflow:hidden}
+.player .bar i{display:block;height:100%;width:0;background:#F0A35E}
+.player button{font:700 15px 'Rubik',Arial,sans-serif;border:0;border-radius:999px;padding:9px 16px;background:var(--orange);color:var(--ink);cursor:pointer}
+footer{text-align:center;color:var(--soft);font-size:15px;padding:10px 20px 30px}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero h1{font-size:28px}.top h2{font-size:23px}.step{padding:18px}.pics{grid-template-columns:1fr;gap:18px;justify-items:center}.pics figure{width:100%;max-width:330px}.pics figcaption{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="tel:+12462358080">235-8080</a></div></header>
+<main>
+  <section class="hero" id="intro" data-clip="intro">
+    <h1>Set up your KYN Health Passport <em>in 1-2-3</em></h1>
+    <p>About three minutes, start to finish. Read the steps and pictures below, or listen: tap <b>Listen</b> on any step, or <b>Play the whole guide</b>.</p>
+    <ul class="ready" aria-label="Have these ready">
+      <li>Your National Registration card</li><li>Your mobile number</li><li>Your doctor’s name and phone</li><li>Paper and a pen</li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="playAll" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play the whole guide</button>
+      <a class="btn light" href="../join/">Sign up now</a>
+    </div>
+  </section>
+
+  <section class="step" id="step1" data-clip="step1">
+    <div class="top"><div class="num">1</div><h2>Check your number<small>Choose your device and confirm your National Registration Number.</small></h2>
+      <button class="btn line listen" type="button" data-play="step1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Listen</button></div>
+    <ol class="do">
+      <li>On your phone, open <a href="../join/"><b>www.kynpharmacy.com/join</b></a>, or tap <b>Sign up now</b> on our website.</li>
+      <li>Choose the device that will keep your passport: <b>iPhone or iPad</b>, <b>Android</b>, or <b>Windows PC</b>.</li>
+      <li>Type your <b>National Registration Number</b>, type it again, and tap <b>Check my number</b>.</li>
+      <li>When it’s confirmed, tap <b>Continue</b>.</li>
+    </ol>
+    <div class="pics">
+      <figure><img src="g1-device.webp" width="748" height="1110" loading="lazy" alt="Screen asking which device will keep your passport: iPhone or iPad, Android, or Windows PC"><figcaption>Choose your device</figcaption></figure>
+      <figure><img src="g2-nrn.webp" width="692" height="714" loading="lazy" alt="National Registration Number typed twice, with the Check my number button"><figcaption>Type your number twice</figcaption></figure>
+      <figure><img src="g3-continue.webp" width="748" height="978" loading="lazy" alt="Confirmed screen with the Continue button"><figcaption>Tap Continue</figcaption></figure>
+    </div>
+    <p class="tip"><b>Already have a passport?</b>The sign-up page will tell you, and show you how to open it, move it to a new phone, or start again.</p>
+  </section>
+
+  <section class="step" id="step2" data-clip="step2">
+    <div class="top"><div class="num">2</div><h2>Add your details<small>Your details, your contact number and your doctor.</small></h2>
+      <button class="btn line listen" type="button" data-play="step2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Listen</button></div>
+    <ol class="do">
+      <li>Type your <b>full name</b>, choose your <b>sex</b> and enter your <b>date of birth</b>. Your age fills in by itself.</li>
+      <li>Add your <b>height</b> in feet and inches and your <b>weight</b> in pounds.</li>
+      <li>Add your <b>mobile number</b>. Email is optional.</li>
+      <li>Add your <b>doctor’s name, practice and phone</b>. No regular doctor? Tick <b>I don’t have a regular doctor yet</b>.</li>
+    </ol>
+    <div class="pics">
+      <figure><img src="g4-details.webp" width="780" height="604" loading="lazy" alt="Form with full name, sex, date of birth, age, height and weight"><figcaption>Your details</figcaption></figure>
+      <figure><img src="g5-contact.webp" width="780" height="670" loading="lazy" alt="Form with mobile number, email, and your doctor's name, practice and phone"><figcaption>Your contact details and doctor</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="step" id="step3" data-clip="step3">
+    <div class="top"><div class="num">3</div><h2>Choose your PIN and save<small>Then write down your two codes.</small></h2>
+      <button class="btn line listen" type="button" data-play="step3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Listen</button></div>
+    <ol class="do">
+      <li>Choose a <b>6-digit PIN</b>. This is your password: pick one you’ll remember, and don’t use your birthday.</li>
+      <li>Type it again, tick that you’ve read the <b>important health information</b>, and tap <b>Save my passport</b>.</li>
+      <li>Your <b>passport code</b>, <b>QR code</b> and <b>recovery code</b> appear. Write both codes on paper and keep them safe, away from your phone.</li>
+      <li>Tick the box and tap <b>Continue</b>.</li>
+    </ol>
+    <div class="pics">
+      <figure><img src="g6-pin.webp" width="780" height="930" loading="lazy" alt="PIN typed twice, the health information box ticked, and the Save my passport button"><figcaption>PIN twice, tick, Save</figcaption></figure>
+      <figure><img src="g7-codes.webp" width="780" height="1440" loading="lazy" alt="Your passport is ready: passport code, QR code and recovery code"><figcaption>Write down both codes</figcaption></figure>
+    </div>
+    <p class="warn">Your recovery code is the only way back in if you forget your PIN. Nobody else, not even KYN, can open your passport without it.</p>
+  </section>
+
+  <section class="step done" id="done" data-clip="done">
+    <div class="top"><div class="num">✓</div><h2>Your passport is ready<small>Keep it one tap away.</small></h2>
+      <button class="btn line listen" type="button" data-play="done"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Listen</button></div>
+    <ol class="do">
+      <li>Add <b>KYN Passport</b> to your Home Screen. iPhone: Share, then <b>Add to Home Screen</b>. Android: menu ( ⋮ ), then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+      <li>Add your first reading, or get your blood pressure and sugar checked at KYN Pharmacy.</li>
+    </ol>
+    <div class="help">
+      <div><strong>Stuck on a step?</strong>Tap <b>Nurse Doris</b> on the <a href="../join/">sign-up page</a>. She answers the common questions.</div>
+      <div><strong>Passport help</strong>Client Representative: <a href="tel:+12462358080">235-8080</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a></div>
+      <div><strong>TriSecure plan questions</strong>Call or WhatsApp <a href="https://wa.me/12462306120">230-6120</a></div>
+    </div>
+    <div class="row" style="margin-top:20px"><a class="btn" href="../join/">Sign up now</a></div>
+  </section>
+
+  <div class="player" id="player" hidden role="region" aria-label="Audio guide">
+    <div style="flex:1"><span id="pNow">Playing</span><div class="bar"><i id="pBar"></i></div></div>
+    <button type="button" id="pToggle">Pause</button><button type="button" id="pStop" aria-label="Stop">Stop</button>
+  </div>
+</main>
+<footer>KYN Pharmacy · KYN Health Passport for TriSecure members · <a href="../">www.kynpharmacy.com</a></footer>
+<audio id="aud" preload="none"></audio>
+<script>
+(function(){
+const A=document.getElementById("aud"),P=document.getElementById("player"),now=document.getElementById("pNow"),bar=document.getElementById("pBar"),tog=document.getElementById("pToggle");
+const ORDER=["intro","step1","step2","step3","done"],NAME={intro:"Welcome",step1:"Step 1: Check your number",step2:"Step 2: Add your details",step3:"Step 3: Choose your PIN and save",done:"Your passport is ready"};
+let queue=[],cur=null;
+function card(c){return document.querySelector('[data-clip="'+c+'"]')}
+function play(c,all){queue=all?ORDER.slice(ORDER.indexOf(c)+1):[];cur=c;
+  document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
+  const el=card(c);el.classList.add("playing");if(all||c!=="intro")el.scrollIntoView({behavior:"smooth",block:"start"});
+  A.src=c+".m4a";A.play().catch(()=>{});P.hidden=false;now.textContent=NAME[c];tog.textContent="Pause"}
+function stop(){A.pause();queue=[];cur=null;P.hidden=true;document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"))}
+document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>play(b.dataset.play,false));
+document.getElementById("playAll").onclick=()=>play("intro",true);
+A.addEventListener("timeupdate",()=>{if(A.duration)bar.style.width=(100*A.currentTime/A.duration)+"%"});
+A.addEventListener("ended",()=>{if(queue.length)play(queue[0],true);else stop()});
+tog.onclick=()=>{if(A.paused){A.play();tog.textContent="Pause"}else{A.pause();tog.textContent="Play"}};
+document.getElementById("pStop").onclick=stop;
+})();
+</script>
+</body>
+</html>
