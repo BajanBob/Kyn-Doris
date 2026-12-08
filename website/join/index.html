@@ -62,7 +62,7 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
 </style>
 </head>
 <body>
-<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="tel:+12462358080">235-8080</a></div></header>
+<header><div class="in"><a href="../"><span>KYN Pharmacy</span><small>Know your numbers</small></a><a href="../contact/">Get help</a></div></header>
 <main>
   <div class="steps" aria-hidden="true"><i id="s1" class="on"></i><i id="s2"></i><i id="s3"></i></div>
 
@@ -95,7 +95,7 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
         <label style="margin:10px 0 0">Your passport code (the one you wrote down)<input id="rcCode" placeholder="KYN-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
         <p class="msg" id="rcMsg" role="status"></p>
         <button class="btn" type="button" id="rcGo">Start again</button>
-        <p class="note" style="margin-top:10px">No passport code? Call the Client Representative on <a href="tel:+12462358080">235-8080</a>. We'll check who you are and reset it for you.</p>
+        <p class="note" style="margin-top:10px">No passport code? <a href="../contact/?topic=phone">Ask us for help</a>. A Client Representative will call you, check who you are and reset it.</p>
       </div>
     </div>
     <button class="btn ghost" type="button" id="back">Choose a different device</button>
@@ -137,7 +137,7 @@ ol{padding-left:22px;margin:8px 0 0}ol li{margin:0 0 6px}
 
   <p class="note" style="text-align:center"><a href="../guide/" style="font-weight:700">🔊 See every step with pictures and voice: the 1-2-3 guide</a></p>
   <p class="note" style="text-align:center">Guides (PDF): <a href="../guides/KYN-How-to-Enrol-and-FAQ.pdf" target="_blank" rel="noopener">How to enrol and FAQ</a> · <a href="../guides/KYN-How-To-Guide.pdf" target="_blank" rel="noopener">How-To Guide</a> · <a href="../guides/TriSecure-KYN-Health-Passport.pdf" target="_blank" rel="noopener">Your KYN Health Passport</a> · <a href="../guides/KYN-Take-Control-of-Your-Health.pdf" target="_blank" rel="noopener">Take control of your health</a></p>
-  <p class="note" style="text-align:center">Help: Client Representative · <a href="tel:+12462358080">235-8080</a> · <a href="mailto:passports@kynpharmacy.com">passports@kynpharmacy.com</a><br>TriSecure plan questions: <a href="tel:+12462306120">230-6120</a> · WhatsApp: <a href="https://wa.me/12462306120">230-6120</a></p>
+  <p class="note" style="text-align:center">Need help? <a href="../contact/">Contact us</a> and a Client Representative will call you back.</p>
 </main>
 <script>
 "use strict";
@@ -158,9 +158,9 @@ $("fNrn").onsubmit=async e=>{e.preventDefault();const m=$("nMsg");m.className="m
   try{const r=await fetch(API+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:a})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok&&j.code==="exists"){m.className="msg";m.textContent="This number already has a KYN Passport.";lastNrn=a;$("exBox").hidden=false;$("nGo").disabled=false;setTimeout(()=>$("exBox").scrollIntoView({behavior:"smooth",block:"start"}),50);return}
-    if(!r.ok){m.className="msg";m.textContent=j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
+    if(!r.ok){m.className="msg";m.textContent=j.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please contact TriSecure through www.kynpharmacy.com/contact.":(j.error||"Something went wrong. Please try again.");$("nGo").disabled=false;return}
     $("n1").value="";$("n2").value="";showGo(j.token)}
-  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 235-8080."}
+  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or ask us for help at www.kynpharmacy.com/contact."}
   $("nGo").disabled=false};
 let lastNrn="";
 $("rcGo").onclick=async()=>{const m=$("rcMsg");m.className="msg";
@@ -170,9 +170,9 @@ $("rcGo").onclick=async()=>{const m=$("rcMsg");m.className="msg";
   $("rcGo").disabled=true;m.className="msg ok";m.textContent="Checking with the KYN registry…";
   try{const r=await fetch(API+"/restart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nrn:lastNrn,code:c})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){m.className="msg";m.textContent=j.code==="bad_code"?"That passport code doesn't match this number. Check it, or call 235-8080.":j.code==="rate"?"Too many tries. Please wait an hour or call 235-8080.":(j.error||"Something went wrong. Please try again.");$("rcGo").disabled=false;return}
+    if(!r.ok){m.className="msg";m.textContent=j.code==="bad_code"?"That passport code doesn't match this number. Check it, or ask us for help at www.kynpharmacy.com/contact.":j.code==="rate"?"Too many tries. Please wait an hour or ask us for help at www.kynpharmacy.com/contact.":(j.error||"Something went wrong. Please try again.");$("rcGo").disabled=false;return}
     m.textContent="";$("rcCode").value="";$("exBox").hidden=true;$("nMsg").textContent="";$("n1").value="";$("n2").value="";lastNrn="";showGo(j.token)}
-  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or call 235-8080."}
+  catch(err){m.className="msg";m.textContent="We couldn't reach the KYN registry. Check your internet and try again, or ask us for help at www.kynpharmacy.com/contact."}
   $("rcGo").disabled=false};
 function showGo(token){
   const link=location.origin+"/passport/?t="+encodeURIComponent(token);
@@ -195,8 +195,8 @@ const QA=[
   ["Which device?","Choose the phone or computer you'll keep with you. Your passport is saved only there. iPhone and iPad work in Safari; Android works in Chrome or the KYN app; Windows has the KYN program."],
   ["Is my information safe?","Yes. Your health details stay on your own device, locked with your PIN. The KYN registry only checks your number and keeps it in scrambled form. KYN and TriSecure never see your readings."],
   ["No regular doctor?","That's fine. On the next screen tick “I don't have a regular doctor yet”. You can add one later under Passport."],
-  ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Call the Client Representative on 235-8080 and we'll help."],
-  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then call TriSecure on 230-6120."]];
+  ["It says I already have a passport","Moving to a new phone? On your old phone open Passport › Security › Move to a new phone. Lost it? Ask us for help at www.kynpharmacy.com/contact and we'll call you."],
+  ["It says not eligible","The number isn't on TriSecure's member list yet. Check you typed it correctly, then contact TriSecure through www.kynpharmacy.com/contact."]];
 function doris(step){$("dSay").textContent=" "+DORIS[step];$("dAns").hidden=true;
   const pick=step===1?[2,3,7]:step===2?[0,1,3,5,6]:[4,3,5];
   $("dChips").innerHTML=pick.map(i=>`<button type="button" data-q="${i}">${QA[i][0]}</button>`).join("")}

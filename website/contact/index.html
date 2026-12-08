@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact us · KYN Health Passport</title>
+<meta name="description" content="Ask KYN for help. Send a short message on WhatsApp and a Client Representative will call you back.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="../passport/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--ink:#111111;--soft:#3D3D3D;--orange:#E8761C;--pale:#FFF4E5;--link:#8A3A00;--green:#1E7A46;--line:#DDDDDD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}html.big{font-size:118%}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:1.25rem/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2{margin:0;line-height:1.1}
+a{color:var(--link)}
+:focus-visible{outline:4px solid #1B4F8A;outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--ink);color:#FFFFFF;font-weight:700;text-align:center;padding:10px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:1.5rem}
+.brand img{width:50px;height:50px;border-radius:12px}
+.back{font-weight:700}
+h1{font-size:2.7rem}
+.lede{margin:12px 0 26px;font-size:1.35rem}
+.emerg{border:4px solid #B3261E;background:#FDECEA;color:#8A1C15;border-radius:18px;padding:14px 18px;font-weight:700;margin:0 0 26px}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend,label.l{display:block;font-weight:700;font-size:1.3rem;margin:0 0 10px}
+.choices{display:grid;gap:10px}
+.choices label{display:flex;align-items:center;gap:14px;border:3px solid var(--ink);border-radius:16px;padding:14px 16px;background:#FFFFFF;cursor:pointer;font-weight:700}
+.choices input{width:26px;height:26px;accent-color:var(--orange);flex:none}
+.choices label:has(input:checked){background:var(--pale);border-color:var(--orange)}
+.times{grid-template-columns:repeat(4,minmax(0,1fr))}
+.times label{justify-content:center;padding:12px 8px;font-size:1.1rem}
+.times input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text],input[type=tel],textarea{display:block;width:100%;font:inherit;font-size:1.3rem;border:3px solid var(--ink);border-radius:14px;padding:14px 16px;background:#FFFFFF;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.hint{font-size:1.05rem;color:var(--soft);margin:6px 0 0}
+.send{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:18px;background:var(--green);color:#FFFFFF;font:700 1.5rem 'Atkinson Hyperlegible',sans-serif;padding:20px;cursor:pointer;margin-top:6px}
+.send svg{width:30px;height:30px;flex:none}
+.msg{min-height:1.4em;font-weight:700;color:#B3261E;margin:10px 0 0}
+.preview{background:var(--pale);border:2px dashed var(--orange);border-radius:14px;padding:12px 16px;font-size:1.05rem;white-space:pre-wrap;margin:0 0 14px}
+.steps{margin:30px 0 0;border-top:2px solid var(--line);padding-top:22px}
+.steps ol{margin:10px 0 0;padding-left:1.4em}.steps li{margin:0 0 8px}
+.done{border:4px solid var(--green);background:#E8F5EE;border-radius:18px;padding:18px 20px;margin-top:18px}
+footer{padding:36px 0 50px;font-size:1.05rem;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:600px){h1{font-size:2.1rem}.times{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="topbar">Emergency? Call 511</div>
+<header><div class="wrap">
+  <a class="brand" href="../"><img src="../passport/icon-192.png" alt="">KYN Pharmacy</a>
+  <a class="back" href="../">Home</a>
+</div></header>
+
+<main class="wrap">
+  <h1>Ask us for help</h1>
+  <p class="lede">Fill in this short form and send it on WhatsApp. <b>A Client Representative will call you back.</b></p>
+  <p class="emerg">Feeling very unwell, chest pain or trouble breathing? Don’t wait for us: call 511 now.</p>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>What do you need help with?</legend>
+      <div class="choices">
+        <label><input type="radio" name="topic" value="Signing up" checked>Signing up</label>
+        <label><input type="radio" name="topic" value="Opening my passport or forgot my PIN">Opening my passport, or I forgot my PIN</label>
+        <label><input type="radio" name="topic" value="Moving to a new phone or lost my phone">New phone, or I lost my phone</label>
+        <label><input type="radio" name="topic" value="My TriSecure plan">My TriSecure plan</label>
+        <label><input type="radio" name="topic" value="Something else">Something else</label>
+      </div>
+    </fieldset>
+
+    <label class="l" for="nm">Your name</label>
+    <input type="text" id="nm" autocomplete="name" placeholder="For example, Jane Doe">
+    <div style="height:20px"></div>
+
+    <label class="l" for="ph">Number we can call you on</label>
+    <input type="tel" id="ph" inputmode="tel" autocomplete="tel" placeholder="For example, 246 555 0123">
+    <p class="hint">Your own number, so the representative can call you back.</p>
+    <div style="height:20px"></div>
+
+    <fieldset>
+      <legend>Best time to call</legend>
+      <div class="choices times">
+        <label><input type="radio" name="when" value="Morning">Morning</label>
+        <label><input type="radio" name="when" value="Afternoon">Afternoon</label>
+        <label><input type="radio" name="when" value="Evening">Evening</label>
+        <label><input type="radio" name="when" value="Any time" checked>Any time</label>
+      </div>
+    </fieldset>
+
+    <label class="l" for="tx">Anything else we should know? <span style="font-weight:400">(optional)</span></label>
+    <textarea id="tx" maxlength="400" placeholder="A few words is fine"></textarea>
+    <p class="hint">Please don’t put your National Registration Number, PIN, recovery code or health readings here.</p>
+    <div style="height:22px"></div>
+
+    <p class="preview" id="pv" aria-live="polite"></p>
+    <button class="send" type="submit"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Send on WhatsApp</button>
+    <p class="msg" id="m" role="status"></p>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <b style="display:block;font-size:1.3rem">WhatsApp should now be open with your message.</b>
+    Tap <b>Send</b> in WhatsApp. A Client Representative will call you back on the number you gave.
+  </div>
+
+  <section class="steps">
+    <h2 style="font-size:1.6rem">How it works</h2>
+    <ol>
+      <li>Choose what you need help with and add the number we can call you on.</li>
+      <li>Tap <b>Send on WhatsApp</b>. WhatsApp opens with your message ready.</li>
+      <li>Tap <b>Send</b>. A Client Representative will call you back.</li>
+    </ol>
+    <p class="hint" style="margin-top:14px">No WhatsApp? Ask a family member to send the message for you, or ask at KYN Pharmacy.</p>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 KYN Pharmacy · KYN Health Passport · A TriSecure member benefit</div></footer>
+
+<script>
+(function(){
+  try{if(localStorage.getItem("kynBig")==="1")document.documentElement.classList.add("big")}catch(e){}
+  var $=function(i){return document.getElementById(i)};
+  // The WhatsApp number is put together only when the person taps Send, so it never appears in this page.
+  function line(){return [String.fromCharCode(49),"24","62","30","61","20"].join("")}
+  // Open a topic straight from a link, e.g. contact/?topic=plan
+  var T={signup:"Signing up",open:"Opening my passport or forgot my PIN",pin:"Opening my passport or forgot my PIN",phone:"Moving to a new phone or lost my phone",plan:"My TriSecure plan",other:"Something else"};
+  var q=new URLSearchParams(location.search).get("topic");
+  if(q&&T[q]){document.querySelectorAll('input[name=topic]').forEach(function(r){r.checked=(r.value===T[q])})}
+  function val(n){var r=document.querySelector('input[name='+n+']:checked');return r?r.value:""}
+  function text(){
+    var t="Assistance Needed# "+val("topic")+"\n";
+    var nm=$("nm").value.trim(),ph=$("ph").value.trim(),tx=$("tx").value.trim();
+    if(nm)t+="Name: "+nm+"\n";
+    t+="Please call me on: "+(ph||"(this WhatsApp number)")+"\n";
+    t+="Best time: "+val("when")+"\n";
+    if(tx)t+="Message: "+tx+"\n";
+    return t+"(Sent from www.kynpharmacy.com)";
+  }
+  function show(){$("pv").textContent="Your message:\n\n"+text()}
+  $("f").addEventListener("input",show);$("f").addEventListener("change",show);show();
+  $("f").addEventListener("submit",function(e){
+    e.preventDefault();var m=$("m");m.textContent="";
+    var ph=$("ph").value.replace(/[^\d+]/g,"");
+    if(ph.replace(/\D/g,"").length<7){m.textContent="Please add the number we can call you on.";$("ph").focus();return}
+    if(/\b\d{6}-?\d{4}\b/.test($("tx").value)){m.textContent="Please take your National Registration Number out of the message. We'll never ask for it here.";$("tx").focus();return}
+    window.open("https://wa.me/"+line()+"?text="+encodeURIComponent(text()),"_blank","noopener");
+    $("done").hidden=false;$("done").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+})();
+</script>
+</body>
+</html>

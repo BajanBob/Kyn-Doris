@@ -40,7 +40,7 @@ function rate(PDO $db, string $ip, string $kind, int $max): void {
     $db->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 3600]);
     $q = $db->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND kind = ? AND t >= ?');
     $q->execute([$ip, $kind, $now - 3600]);
-    if ((int)$q->fetchColumn() >= $max) fail('rate', 'Too many tries. Please wait an hour or call 235-8080.', 429);
+    if ((int)$q->fetchColumn() >= $max) fail('rate', 'Too many tries. Please wait an hour or ask us for help at www.kynpharmacy.com/contact.', 429);
     $db->prepare('INSERT INTO hits (ip, kind, t) VALUES (?, ?, ?)')->execute([$ip, $kind, $now]);
 }
 

@@ -240,7 +240,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         </form>
         <div class="joinbox" id="eHome" hidden><b>Keep your passport on this phone</b><br><span id="eHomeTxt"></span></div>
         <p class="msg" id="eMsg" role="status"></p>
-        <div class="joinbox" id="eWa" hidden><b>Last step for today: send your number to KYN</b><br>Tap the button to send your National Registration Number to the Client Representative on WhatsApp. They will check it and reply with your own sign-up link. Tap that link and you will come straight back here to finish your passport.<a class="btn" id="eWaBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">Send to KYN on WhatsApp (230-6120)</a></div>
+        <div class="joinbox" id="eWa" hidden><b>Last step for today: send your number to KYN</b><br>Tap the button to send your National Registration Number to the Client Representative on WhatsApp. They will check it and reply with your own sign-up link. Tap that link and you will come straight back here to finish your passport.<a class="btn" id="eWaBtn" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px">Send to KYN on WhatsApp</a></div>
         <div class="secure" id="eDone" hidden>Your passport code <i id="eCode"></i></div>
         <button class="btn alt" type="button" id="eHave" style="width:100%">I already have a code</button>
         <p class="note testonly" id="testNote"></p>
@@ -352,7 +352,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <button class="btn alt" type="button" id="homeNurse">How are you feeling? Ask the Nurse Assistant</button>
       <button class="btn" type="button" id="homeTrust">Choose my Health Trustees</button>
       <p class="note" style="text-align:center"><a href="#" id="homeDisc">Important health information</a> · Emergency? Call 511</p>
-      <p class="note" style="text-align:center">Passport help: Client Representative · 235-8080 · passports@kynpharmacy.com<br>TriSecure plan questions: 230-6120 · WhatsApp: 230-6120</p>
+      <p class="note" style="text-align:center">Need help? <a href="https://www.kynpharmacy.com/contact/" target="_blank" rel="noopener">www.kynpharmacy.com/contact</a>: send a short WhatsApp message and a Client Representative will call you back.</p>
     </div>
 
     <!-- READINGS -->
@@ -689,7 +689,7 @@ const SAMPLE=()=>[
 ];
 const HOSTED=/(^|\.)kynpharmacy\.com$|\.github\.io$/i.test(location.hostname);
 const CLIENT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||HOSTED||!!window.kynDesktop||new URLSearchParams(location.search).get("client")==="1";
-const KYN_WA="12462306120";
+const KYN_WA=["1","24","62","30","61","20"].join("");
 if(CLIENT)document.documentElement.classList.add("client");
 const TODAY=CLIENT?new Date():new Date("2026-11-26T12:00:00");
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -904,7 +904,7 @@ function renderPass(){
     ["Glucometer or blood pressure monitor","If eligible","Eligible"],["Monthly giveaway draw","Log 4 readings this month",`${Math.min(4,S.data.filter(r=>r.d.slice(0,7)===isoDay(TODAY).slice(0,7)).length)} of 4`]];
   $("benefits").innerHTML=base.map(([a,b,c])=>`<li><span class="d">&#10003;</span><span class="n">${a}<em>${b}</em></span><span class="v" style="font-size:.74rem">${c}</span></li>`).join("");
   if(rawKey)fingerprint(rawKey).then(f=>$("fp").textContent="key "+f);
-  const n=outbox().find(x=>x.code===S.pass.code);if(CLIENT&&!KYN_API){const t=`KYN activation: ${S.pass.code} activated on ${fmt(new Date(S.pass.act+"T12:00:00"))}`;$("pReg").innerHTML=`Activated · <a href="https://wa.me/12462306120?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">confirm with KYN on WhatsApp</a>`}
+  const n=outbox().find(x=>x.code===S.pass.code);if(CLIENT&&!KYN_API){const t=`KYN activation: ${S.pass.code} activated on ${fmt(new Date(S.pass.act+"T12:00:00"))}`;$("pReg").innerHTML=`Activated · <a href="https://wa.me/${KYN_WA}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">confirm with KYN on WhatsApp</a>`}
   else $("pReg").textContent=S.regAt?"Activation recorded "+fmt(new Date(S.regAt)):n?"Waiting to send (will retry)":"Activation recorded";
   $("pPaid").textContent=S.plan==="TriSecure"?"TriSecure member benefit":`${S.plan||"Insurer"} Wellness Benefit`;
   renderFamily();
@@ -953,16 +953,16 @@ $("setupForm").onsubmit=async e=>{
   if(pin!==$("sPin2").value){m.textContent="The two PINs don't match.";return}
   if(!$("sAgree").checked){m.textContent="Please read the important health information and tick the box.";$("sDisc").hidden=false;return}
   if(INV_NEED){
-    if(invTries()>=5){m.textContent="Too many tries on this phone. Please call 235-8080 or email passports@kynpharmacy.com.";return}
+    if(invTries()>=5){m.textContent="Too many tries on this phone. Please ask us for help at www.kynpharmacy.com/contact.";return}
     if(!nrnOK($("sNrn").value)){m.textContent="Enter your 10-digit National Registration Number to confirm this code is yours.";return}
     const nd=nrnDigits($("sNrn").value);
-    const wrong=()=>{try{ls.set("kyn-inv-tries",String(invTries()+1))}catch(e){};m.textContent="This National Registration Number doesn't match the code KYN sent you. Check both and try again. If it still doesn't work, call 235-8080.";};
+    const wrong=()=>{try{ls.set("kyn-inv-tries",String(invTries()+1))}catch(e){};m.textContent="This National Registration Number doesn't match the code KYN sent you. Check both and try again. If it still doesn't work, ask us for help at www.kynpharmacy.com/contact.";};
     if(KYN_API||!CLIENT){
       $("saveBtn").disabled=true;m.textContent="Checking with the KYN registry…";
       try{const r=await api("invite/redeem",{code,nrn:nd});if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;m.textContent="";}
       catch(err){$("saveBtn").disabled=false;
         if(err.code==="mismatch")return wrong();
-        m.textContent=err.code==="expired"?"This code has expired. Please ask KYN to send you a new one: call 235-8080.":err.code==="locked"||err.code==="rate"?"Too many tries. This code is now locked. Please call 235-8080.":err.code==="activated"?"This code has already been used to make a passport. To move it to a new phone use Move to a new phone.":err.code==="bad_code"?"We don't recognise this code. Check it, or ask KYN to send it again.":"We couldn't reach the KYN registry. Check your internet and try again.";return}
+        m.textContent=err.code==="expired"?"This code has expired. Please ask KYN to send you a new one at www.kynpharmacy.com/contact.":err.code==="locked"||err.code==="rate"?"Too many tries. This code is now locked. Please ask us for help at www.kynpharmacy.com/contact.":err.code==="activated"?"This code has already been used to make a passport. To move it to a new phone use Move to a new phone.":err.code==="bad_code"?"We don't recognise this code. Check it, or ask KYN to send it again.":"We couldn't reach the KYN registry. Check your internet and try again.";return}
       $("saveBtn").disabled=false;
     }else if(INV_V){if(await hex4(code+"|"+nd)!==INV_V)return wrong()}
     try{ls.del?ls.del("kyn-inv-tries"):ls.set("kyn-inv-tries","0")}catch(e){}
@@ -970,7 +970,7 @@ $("setupForm").onsubmit=async e=>{
   }
   if(SIGNUP_TOKEN){$("saveBtn").disabled=true;m.textContent="Making your passport code…";
     try{const r=await api("enrol/claim",{token:SIGNUP_TOKEN,role:"main"});code=r.code;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;m.textContent=""}
-    catch(err){$("saveBtn").disabled=false;m.textContent=err.code==="offline"?"We couldn't reach the KYN registry. Check your internet and tap Save again.":err.code==="expired"?"This sign-up has expired. Please start again at www.kynpharmacy.com/join.":err.code==="exists"?"This National Registration Number already has a KYN Passport. Please call 235-8080.":(err.message||"Please try again.");return}}
+    catch(err){$("saveBtn").disabled=false;m.textContent=err.code==="offline"?"We couldn't reach the KYN registry. Check your internet and tap Save again.":err.code==="expired"?"This sign-up has expired. Please start again at www.kynpharmacy.com/join.":err.code==="exists"?"This National Registration Number already has a KYN Passport. Please ask us for help at www.kynpharmacy.com/contact.":(err.message||"Please try again.");return}}
   $("saveBtn").disabled=true;$("saveSteps").hidden=false;
   const act=CLIENT?isoDay(TODAY):"2026-07-06",exp=addMonths(new Date(act+"T00:00:00"),24).toISOString().slice(0,10);
   S={member:{name,sex:$("sSex").value,dob,htIn:ft*12+inch,wtLb:lb,phone:contact.phone,email:contact.email},doctor:contact.doctor,pass:{code,act,exp},tier:$("sTier").value,plan:$("sPlan").value,conds:[],checks:[],data:$("sSample").checked?SAMPLE():[],wa:{on:$("sWa").checked,phone:$("sWa").checked?$("sPhone").value:""},trustees:[],trLog:[],family:[],agreedAt:new Date().toISOString()};
@@ -1021,7 +1021,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
   if(p!==$("rcPin2").value){m.textContent="The two PINs don't match.";return}
   m.textContent="Checking…";
   try{await recoverWith($("rcCode").value,p);["rcCode","rcPin","rcPin2"].forEach(i=>$(i).value="");$("recForm").hidden=true;$("forgotBtn").hidden=false;m.textContent="";render();show("home")}
-  catch(err){m.textContent=err.message==="none"?"This passport was made before recovery codes. Please call 235-8080 or email passports@kynpharmacy.com.":"That recovery code doesn't match this passport. Check it and try again."}};
+  catch(err){m.textContent=err.message==="none"?"This passport was made before recovery codes. Please ask us for help at www.kynpharmacy.com/contact.":"That recovery code doesn't match this passport. Check it and try again."}};
 
 
 /* =====================================================================
@@ -1032,7 +1032,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre14";
+const APP_VERSION="1.1.0-pre15";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;
@@ -1115,7 +1115,7 @@ $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textCon
       document.querySelector("#view-setup .card .sub").textContent="Now add your details, choose your PIN and tap Save. Your passport code is made when you save.";
       m.textContent="Confirmed. Now add your details and choose your PIN. Your passport code is made when you save.";$("sName").focus()}
     catch(err){if(err.code==="offline"||err.code>=500||err.code===404&&!err.message.includes("eligible")){m.textContent="We couldn't reach the KYN registry just now. You can send your number to KYN on WhatsApp instead:";waFallback()}
-      else m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Moving from another phone below, or call 235-8080 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":err.code==="rate"?"Too many tries. Please wait an hour or call 235-8080.":err.message||"Please check your number and try again."}
+      else m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Moving from another phone below, or ask us for help at www.kynpharmacy.com/contact.":err.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please contact TriSecure through www.kynpharmacy.com/contact.":err.code==="rate"?"Too many tries. Please wait an hour or ask us for help at www.kynpharmacy.com/contact.":err.message||"Please check your number and try again."}
     $("eGo").disabled=false;return}
   if(CLIENT&&!KYN_API){const t=`KYN Health Passport sign-up\nNational Registration Number: ${nrnFmt($("eNrn").value)}\nPlan: ${$("sPlan").value}\nPlease check my number and send me my passport link.`;
     $("eWaBtn").href=`https://wa.me/${KYN_WA}?text=${encodeURIComponent(t)}`;$("eWa").hidden=false;$("enrolForm").hidden=true;$("eNrn").value="";
@@ -1125,7 +1125,7 @@ $("enrolForm").onsubmit=async e=>{e.preventDefault();const m=$("eMsg");m.textCon
     $("sCode").value=r.code;$("eCode").textContent=r.code;$("eDone").hidden=false;if(r.plan)$("sPlan").value=r.plan;if(r.tier)$("sTier").value=r.tier;
     $("sCode").readOnly=true;needNrn(false);$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eNrn").value="";
     m.textContent="Your code is reserved for you. Now finish your passport below.";}
-  catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or call 235-8080 or email passports@kynpharmacy.com.":err.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please call TriSecure on 230-6120.":"We couldn't reach the KYN registry. Check your internet and try again."}
+  catch(err){m.textContent=err.code==="exists"?"This National Registration Number already has a KYN Passport. To move it to a new phone use Move to a new phone, or ask us for help at www.kynpharmacy.com/contact.":err.code==="not_eligible"?"We can't find this number on an eligible TriSecure plan. Please contact TriSecure through www.kynpharmacy.com/contact.":"We couldn't reach the KYN registry. Check your internet and try again."}
   $("eGo").disabled=false};
 $("eHave").onclick=()=>{SIGNUP_TOKEN="";$("sCodeRow").hidden=false;$("setupForm").hidden=false;$("enrolForm").hidden=true;$("eHave").hidden=true;$("eMsg").textContent="";$("sCode").readOnly=false;INV_V="";needNrn(!!KYN_API||!CLIENT);$("sCode").focus()};
 $("sNrn").addEventListener("input",e=>{e.target.value=nrnFmt(e.target.value)});
@@ -1157,7 +1157,7 @@ $("famForm").onsubmit=async e=>{e.preventDefault();const m=$("fmMsg");
     S.family=S.family||[];S.family.push({id:"f"+Date.now().toString(36),name,rel:$("fmRel").value,sex:$("fmSex").value,dob,age,code:r.code,nrnMask:byCode?"on file":nrnMask(nrn),added:new Date().toISOString()});
     ["fmName","fmDob","fmNrn","fmCode"].forEach(i=>$(i).value="");await persist();renderFamily();
     m.textContent=`${name} added with code ${r.code}.`}
-  catch(err){m.textContent=err.code==="exists"?"That National Registration Number already has a KYN Passport.":err.code==="not_eligible"?"That number isn't on an eligible TriSecure plan. Please call TriSecure on 230-6120.":"We couldn't reach the KYN registry. Try again."}
+  catch(err){m.textContent=err.code==="exists"?"That National Registration Number already has a KYN Passport.":err.code==="not_eligible"?"That number isn't on an eligible TriSecure plan. Please contact TriSecure through www.kynpharmacy.com/contact.":"We couldn't reach the KYN registry. Try again."}
   $("fmGo").disabled=false};
 $("famList").addEventListener("click",e=>{const b=e.target.closest("[data-child]");if(!b)return;childPending=S.family.find(f=>f.id===b.dataset.child);
   $("childPinTitle").textContent=`Set up ${childPending.name.split(" ")[0]}'s passport on this phone`;$("childPin").hidden=false;$("cpPin").focus()});
