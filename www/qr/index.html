@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Contact reader · KYN Pharmacy</title>
+<meta name="description" content="Open KYN Pharmacy's QR Contact code to see our phone numbers and email.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--ink:#111111;--soft:#3D3D3D;--orange:#E8761C;--pale:#FFF4E5;--link:#8A3A00;--green:#1E7A46;--red:#B3261E;--line:#DDDDDD}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}html.big{font-size:118%}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:1.25rem/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2,h3{margin:0;line-height:1.1}
+a{color:var(--link)}
+:focus-visible{outline:4px solid #1B4F8A;outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--ink);color:#FFFFFF;font-weight:700;text-align:center;padding:10px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:1.5rem}
+.brand img{width:50px;height:50px;border-radius:12px}
+.back{font-weight:700}
+h1{font-size:2.6rem}
+.lede{margin:12px 0 24px;font-size:1.35rem}
+.card{border:3px solid var(--ink);border-radius:22px;padding:22px;margin:0 0 22px}
+.card.ok{border-color:var(--green);background:#E8F5EE}
+.card h2{font-size:1.6rem;margin-bottom:8px}
+label.l{display:block;font-weight:700;font-size:1.25rem;margin:16px 0 8px}
+input[type=text],input[type=tel]{display:block;width:100%;font:inherit;font-size:1.3rem;border:3px solid var(--ink);border-radius:14px;padding:14px 16px;background:#FFFFFF;color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:3px solid var(--ink);border-radius:18px;background:var(--ink);color:#FFFFFF;font:700 1.4rem 'Atkinson Hyperlegible',sans-serif;padding:18px;cursor:pointer;text-decoration:none;margin-top:14px}
+.btn.or{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.btn.ghost{background:#FFFFFF;color:var(--ink)}
+.btn.sm{font-size:1.1rem;padding:12px;width:auto;margin-top:0}
+.btn:disabled{opacity:.6;cursor:wait}
+.hint{font-size:1.05rem;color:var(--soft);margin:8px 0 0}
+.msg{min-height:1.4em;font-weight:700;color:var(--red);margin:10px 0 0}
+.cam{position:relative;border-radius:20px;overflow:hidden;background:#111;aspect-ratio:1;margin-top:14px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam::after{content:"";position:absolute;inset:16%;border:5px solid var(--orange);border-radius:16px}
+.gates{list-style:none;margin:14px 0 0;padding:0}
+.gates li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px solid var(--line);font-size:1.1rem}
+.chip{flex:none;font-weight:700;font-size:1rem;padding:2px 12px;border-radius:99px;border:2px solid var(--line);color:var(--soft)}
+.chip.y{border-color:var(--green);color:var(--green)}.chip.n{border-color:var(--red);color:var(--red)}
+.ct{border-top:2px solid var(--line);padding:16px 0}
+.ct small{display:block;font-size:1.05rem;color:var(--soft)}
+.ct b{display:block;font-size:1.6rem;overflow-wrap:anywhere;margin:2px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 150px;margin-top:0}
+.deny{border-color:var(--red);background:#FDECEA}
+footer{padding:36px 0 50px;font-size:1.05rem;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:600px){h1{font-size:2.1rem}}
+</style>
+</head>
+<body>
+<div class="topbar">Emergency? Call 511</div>
+<header><div class="wrap">
+  <a class="brand" href="https://www.kynpharmacy.com/" id="brandLink"><img src="../icon-192.png" alt="">KYN Pharmacy</a>
+  <a class="back" href="https://www.kynpharmacy.com/" id="backLink">Home</a>
+</div></header>
+
+<main class="wrap">
+  <h1>QR Contact reader</h1>
+  <p class="lede">Opens KYN's QR Contact code to show our phone numbers and email. They're locked inside the code so spammers can't copy them.</p>
+
+  <section class="card" id="ppNew" hidden>
+    <h2>Step 1: get your reader passport</h2>
+    <p>You only do this once on this phone. It keeps the code safe from robots and scammers.</p>
+    <form id="ppForm" novalidate>
+      <label class="l" for="nm">Your full name</label>
+      <input type="text" id="nm" autocomplete="name" maxlength="60" placeholder="For example, Jane Doe">
+      <label class="l" for="ph">Your phone number</label>
+      <input type="tel" id="ph" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="For example, 246 555 0123">
+      <button class="btn or" type="submit" id="ppGo">Get my passport</button>
+      <p class="msg" id="ppMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card ok" id="ppHave" hidden>
+    <h2>Your reader passport is on this phone</h2>
+    <p id="ppWho"></p>
+    <p class="hint">Its security keys are locked to this phone and can't be copied off it. A new phone needs a new reader passport.</p>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="ppDel">Remove it</button></div>
+  </section>
+
+  <section class="card" id="scanCard">
+    <h2 id="scanH">Step 2: open the code</h2>
+    <button class="btn or" type="button" id="fromSite" hidden>Open the code from the website</button>
+    <button class="btn or" type="button" id="kynCode">Show KYN's contact details</button>
+    <button class="btn" type="button" id="camGo">Scan with my camera</button>
+    <div class="cam" id="cam" hidden><video id="vid" playsinline muted></video></div>
+    <button class="btn ghost" type="button" id="camStop" hidden>Stop the camera</button>
+    <label class="btn ghost" style="cursor:pointer">Use a photo of the code<input type="file" id="pic" accept="image/*" hidden></label>
+    <p class="msg" id="scanMsg" role="status"></p>
+    <ul class="gates" id="gates"></ul>
+  </section>
+
+  <section class="card" id="res" hidden aria-live="polite"></section>
+
+  <p class="hint">Can't use the reader? <a href="https://www.kynpharmacy.com/contact/" target="_blank" rel="noopener">Ask us to call you</a> instead.</p>
+</main>
+<footer><div class="wrap">© 2026 KYN Pharmacy · QR Contact</div></footer>
+
+<script src="jsQR.js"></script>
+<script>
+(function(){
+  try{if(localStorage.getItem("kynBig")==="1")document.documentElement.classList.add("big")}catch(e){}
+  var $=function(i){return document.getElementById(i)},S=crypto.subtle,te=new TextEncoder(),td=new TextDecoder();
+  var ONSITE=/(^|\.)kynpharmacy\.com$/.test(location.hostname);
+  var API=(ONSITE?"/api/qr.php":"https://www.kynpharmacy.com/api/qr.php")+"?p=",SIG={name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},OAEP={name:"RSA-OAEP",hash:"SHA-1"};
+  function b64u(b){var s="",a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function unb64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function load(){try{return JSON.parse(localStorage.getItem("kynQC")||"null")}catch(e){return null}}
+  function keep(p){try{p?localStorage.setItem("kynQC",JSON.stringify(p)):localStorage.removeItem("kynQC")}catch(e){}}
+  /* Private keys are made non-extractable and kept as CryptoKey objects in IndexedDB:
+     the page can use them to sign and unwrap, but nothing, including this page, can read them out. */
+  function idb(mode,fn){return new Promise(function(ok,no){var o=indexedDB.open("kynQC",1);o.onupgradeneeded=function(){o.result.createObjectStore("k")};o.onerror=function(){no(o.error)};o.onsuccess=function(){var t=o.result.transaction("k",mode),st=t.objectStore("k"),q=fn(st);t.oncomplete=function(){ok(q&&q.result)};t.onerror=function(){no(t.error)}}})}
+  var getKeys=function(){return idb("readonly",function(s){return s.get("pp")})};
+  var putKeys=function(k){return idb("readwrite",function(s){s.put(k,"pp")})};
+  var delKeys=function(){return idb("readwrite",function(s){s.delete("pp")})};
+  async function migrate(){var p=load();if(!p||!p.sigPriv)return;  // pre16 passports kept exportable keys: lock them away
+    try{await putKeys({sig:await S.importKey("pkcs8",unb64u(p.sigPriv),SIG,false,["sign"]),enc:await S.importKey("pkcs8",unb64u(p.encPriv),OAEP,false,["decrypt"])});delete p.sigPriv;delete p.encPriv;keep(p)}catch(e){}}
+  async function post(p,body){var r=await fetch(API+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});var j=await r.json().catch(function(){return{error:"The QR Contact service is not answering. Please try again later."}});if(!r.ok||j.error)throw new Error(j.error||"Please try again later.");return j}
+  var issuer=null;
+  async function getIssuer(){if(issuer)return issuer;var j=await (await fetch(API+"label",{cache:"no-store"})).json();issuer=await S.importKey("spki",unb64u(j.issuer),SIG,false,["verify"]);return issuer}
+
+  /* ---------- Passport ---------- */
+  function showPP(){var p=load();$("ppNew").hidden=!!p;$("ppHave").hidden=!p;$("scanH").textContent=p?"Open the code":"Step 2: open the code";if(p)$("ppWho").textContent=p.name+" · passport "+p.id}
+  $("ppForm").addEventListener("submit",async function(e){
+    e.preventDefault();var m=$("ppMsg");m.textContent="";
+    var name=$("nm").value.trim(),phone=$("ph").value.trim();
+    if(name.length<2){m.textContent="Please type your full name.";$("nm").focus();return}
+    if(phone.replace(/\D/g,"").length<7){m.textContent="Please type your phone number.";$("ph").focus();return}
+    var b=$("ppGo");b.disabled=true;b.textContent="Making your passport…";
+    try{
+      var gen=function(a,u){return S.generateKey(Object.assign({modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},a),false,u)};
+      var sk=await gen(SIG,["sign","verify"]),ek=await gen(OAEP,["encrypt","decrypt"]);
+      var sig=b64u(await S.exportKey("spki",sk.publicKey)),enc=b64u(await S.exportKey("spki",ek.publicKey));
+      var r=await post("passport",{name:name,phone:phone,sig:sig,enc:enc});
+      await putKeys({sig:sk.privateKey,enc:ek.privateKey});
+      keep({v:2,id:r.id,issued:r.issued,fp:r.fp,rsig:r.rsig,name:name});
+      showPP();maybeSite();
+    }catch(err){m.textContent=err.message||"Something went wrong. Please try again."}
+    b.disabled=false;b.textContent="Get my passport";
+  });
+  $("ppDel").onclick=function(){keep(null);delKeys().catch(function(){});showPP()};
+
+  /* ---------- Reading ---------- */
+  var GATES=["Genuine KYN code","Your passport","Security check with KYN","Unlock the contacts"];
+  function gates(st){$("gates").innerHTML=GATES.map(function(g,i){var s=st[i];return "<li><span>"+g+'</span><span class="chip '+(s==="y"?"y":s==="n"?"n":"")+'">'+(s==="y"?"Passed":s==="n"?"Stopped":s==="r"?"Checking…":"Waiting")+"</span></li>"}).join("")}
+  function codeFrom(t){t=String(t).trim();var i=t.indexOf("#QC2.");if(i>=0)t=t.slice(i+1);return t.indexOf("QC2.")===0?t:null}
+  async function read(raw){
+    var st=[],R=$("res");gates(st);R.hidden=true;R.classList.remove("deny");
+    function stop(i,why){st[i]="n";gates(st);R.innerHTML="<h2>The code didn't open</h2><p>"+esc(why)+"</p>";R.classList.add("deny");R.hidden=false;R.scrollIntoView({behavior:"smooth",block:"nearest"})}
+    var code=codeFrom(raw);st[0]="r";gates(st);
+    if(!code)return stop(0,"This isn't a KYN QR Contact code.");
+    var parts=code.split(".");if(parts.length!==4)return stop(0,"The code is incomplete. Please scan it again.");
+    try{
+      var iss=await getIssuer();
+      if(!await S.verify(SIG,iss,unb64u(parts[3]),te.encode(parts.slice(0,3).join("."))))return stop(0,"This code is not genuine. Don't use any number it shows.");
+      st[0]="y";st[1]="r";gates(st);
+      var p=load(),K=p&&await getKeys().catch(function(){return null});
+      if(!p)return stop(1,"Get your reader passport first (Step 1 above), then open the code again.");
+      if(!K)return stop(1,"This phone has lost its passport keys. Tap Remove it, then get a new passport.");
+      if(!await S.verify(SIG,iss,unb64u(p.rsig),te.encode(p.id+"."+p.issued+"."+p.fp)))return stop(1,"Your passport isn't valid. Remove it and get a new one.");
+      st[1]="y";st[2]="r";gates(st);
+      var ts=Date.now(),nonce=b64u(crypto.getRandomValues(new Uint8Array(16)));
+      var sig=b64u(await S.sign(SIG,K.sig,te.encode(parts[1]+"."+p.id+"."+ts+"."+nonce)));
+      var r;try{r=await post("unlock",{label:parts[1],pp:p.id,ts:ts,nonce:nonce,sig:sig})}catch(err){return stop(2,err.message)}
+      st[2]="y";st[3]="r";gates(st);
+      var key=await S.importKey("raw",await S.decrypt({name:"RSA-OAEP"},K.enc,unb64u(r.wrapped)),"AES-GCM",false,["decrypt"]);
+      var blob=unb64u(parts[2]);
+      var plain=new Uint8Array(await S.decrypt({name:"AES-GCM",iv:blob.slice(0,12),additionalData:te.encode("QC2")},key,blob.slice(12)));
+      var body=plain.slice(1);
+      if(plain[0]===1){if(typeof DecompressionStream==="undefined")return stop(3,"Please update your browser, then try again.");body=new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+      var d=JSON.parse(td.decode(body));st[3]="y";gates(st);
+      R.innerHTML='<p class="hint" style="margin:0">Verified QR Contact</p><h2 style="font-size:2rem;margin:4px 0 10px">'+esc(d.n||"Contacts")+"</h2>"+(d.c||[]).map(function(c){
+        var t=c[0],l=c[1],v=String(c[2]),dig=v.replace(/[^\d]/g,""),btns="";
+        if(t==="p"||t==="w")btns+='<a class="btn or" href="tel:+'+dig+'">Call</a>';
+        if(t==="w")btns+='<a class="btn" style="background:var(--green);border-color:var(--green)" href="https://wa.me/'+dig+'">WhatsApp</a>';
+        if(t==="e")btns+='<a class="btn or" href="mailto:'+esc(v)+'">Email</a>';
+        return '<div class="ct"><small>'+esc(l)+"</small><b>"+esc(v)+'</b><div class="row">'+btns+"</div></div>"}).join("")+'<p class="hint">Please don\'t share these details on social media.</p>';
+      R.hidden=false;R.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(err){stop(Math.max(0,st.indexOf("r")),"Something went wrong. Please try again.")}
+  }
+
+  /* ---------- Camera and photos ---------- */
+  var stream=null,loop=0;
+  function camOff(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;cancelAnimationFrame(loop);$("cam").hidden=true;$("camStop").hidden=true;$("camGo").hidden=false}
+  $("camGo").onclick=async function(){
+    $("scanMsg").textContent="";
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){$("scanMsg").textContent="The camera didn't open. Allow camera use, or use a photo of the code.";return}
+    var v=$("vid");v.srcObject=stream;await v.play();$("cam").hidden=false;$("camStop").hidden=false;$("camGo").hidden=true;
+    var c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+    (function tick(){if(!stream)return;if(v.videoWidth){var k=Math.min(1,900/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);var q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(q&&codeFrom(q.data)){camOff();read(q.data);return}}loop=requestAnimationFrame(tick)})();
+  };
+  $("camStop").onclick=camOff;
+  $("pic").onchange=function(e){
+    var f=e.target.files[0];e.target.value="";if(!f)return;$("scanMsg").textContent="Reading the photo…";
+    var img=new Image();img.onload=function(){var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;var x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);var q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"attemptBoth"});URL.revokeObjectURL(img.src);if(!q){$("scanMsg").textContent="No code found in that photo. Try a closer, sharper one.";return}$("scanMsg").textContent="";read(q.data)};
+    img.onerror=function(){$("scanMsg").textContent="That file isn't a photo we can read."};img.src=URL.createObjectURL(f);
+  };
+
+  /* ---------- Opened from the website (code after #) ---------- */
+  var fromHash=codeFrom(location.hash);
+  if(fromHash)history.replaceState(null,"",location.pathname);
+  function maybeSite(){if(fromHash&&load()){$("fromSite").hidden=false}}
+  $("fromSite").onclick=function(){read(fromHash)};
+  $("kynCode").onclick=async function(){$("scanMsg").textContent="";try{var j=await (await fetch(API+"label",{cache:"no-store"})).json();read(j.code)}catch(e){$("scanMsg").textContent="KYN's code didn't load. Check your internet connection."}};
+  if(ONSITE){$("brandLink").href="/";$("backLink").href="/"}
+  else{$("backLink").textContent="Back";$("backLink").href="../index.html";$("backLink").onclick=function(e){if(history.length>1){e.preventDefault();history.back()}};$("brandLink").removeAttribute("href")}
+  if(!window.indexedDB||!crypto.subtle){$("ppForm").innerHTML='<p class="msg">This browser can\'t keep a reader passport safely. Please update it, or <a href="https://www.kynpharmacy.com/contact/">ask us to call you</a>.</p>'}
+  showPP();gates([]);
+  migrate().then(function(){if(fromHash&&load())read(fromHash);else maybeSite()});
+})();
+</script>
+</body>
+</html>

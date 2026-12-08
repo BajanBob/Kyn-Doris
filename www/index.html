@@ -581,6 +581,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       </div>
 
       <div class="card">
+        <h2>Contact KYN</h2>
+        <p class="note">Our phone numbers and email are locked in a QR Contact code. The reader opens it after a quick one-time sign-up.</p>
+        <div class="row"><a class="btn" href="qr/index.html">Open the QR Contact reader</a></div>
+      </div>
+
+      <div class="card">
         <h2>Security</h2>
         <div class="row">
           <button class="btn alt" id="lockBtn" type="button">Lock now</button>
@@ -1032,7 +1038,7 @@ $("recForm").onsubmit=async e=>{e.preventDefault();const m=$("rcMsg");const p=$(
    ===================================================================== */
 const KYN_API=(()=>{const o=new URLSearchParams(location.search).get("api");if(o&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return o;return CLIENT?"https://www.kynpharmacy.com/api":""})();
 let SIGNUP_TOKEN="";
-const APP_VERSION="1.1.0-pre16";
+const APP_VERSION="1.1.0-pre17";
 const showPrice=()=>!S||S.plan!=="TriSecure";
 const nrnDigits=v=>String(v).replace(/\D/g,"");
 const nrnOK=v=>nrnDigits(v).length===10;

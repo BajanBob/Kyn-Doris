@@ -19,6 +19,11 @@ require __DIR__ . '/lib.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
+header('Access-Control-Allow-Origin: *');            // the KYN app calls from its own origin
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Max-Age: 86400');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
 
 const QC_WAIT   = 1800;   // hidden activation delay, seconds (30 minutes)
 const QC_SCANS  = 5;      // scans per passport ...
