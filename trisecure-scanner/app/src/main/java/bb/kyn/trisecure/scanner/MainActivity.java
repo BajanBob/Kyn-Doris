@@ -22,7 +22,9 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 
 /** Shows the scanner page from the app's own files. The app has no internet permission. */
@@ -33,6 +35,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private PermissionRequest waiting;
     private ValueCallback<Uri[]> picker;
+    private volatile byte[] photo; // the picked photo, in memory only, until the page has read it once
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -67,6 +70,11 @@ public class MainActivity extends Activity {
             if (HOST.equals(u.getHost())) try {
                 if ("/index.html".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
                 if ("/jsQR.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("jsQR.js"));
+                if ("/photo".equals(p) && photo != null) {
+                    ByteArrayInputStream in = new ByteArrayInputStream(photo);
+                    photo = null;
+                    return new WebResourceResponse("image/*", null, in);
+                }
             } catch (IOException ignored) { }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
         }
@@ -117,8 +125,21 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
         if (code != PICK_PHOTO || picker == null) return;
-        picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        picker.onReceiveValue(null);
         picker = null;
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        if (u == null) return;
+        new Thread(() -> {
+            byte[] got = null;
+            try (InputStream in = getContentResolver().openInputStream(u)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                for (int n; in != null && (n = in.read(buf)) > 0 && out.size() < 60_000_000; ) out.write(buf, 0, n);
+                got = out.toByteArray();
+            } catch (IOException | SecurityException ignored) { } // the page then says it can't read the photo
+            photo = got;
+            runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("TriScan.photo('/photo?" + System.nanoTime() + "')", null); });
+        }).start();
     }
 
     @SuppressWarnings("deprecation")

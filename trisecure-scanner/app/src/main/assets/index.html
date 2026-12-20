@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0A4F43">
 <title>TriSecure QR Code Scanner</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: mediastream:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A4F43'/%3E%3Cpath d='M7 13V7h6M19 7h6v6M25 19v6h-6M13 25H7v-6' fill='none' stroke='%23F4C542' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{--green:#0A4F43;--ink:#12251F;--soft:#4A5D57;--gold:#F4C542;--bg:#EEF3F0;--card:#fff;--line:#CBD8D2;--ok:#17693F;--warn:#8A5200;--bad:#A81C1C;--fs:18px}
@@ -174,7 +174,10 @@ function passport(p){
 
 /* ---- Camera and photos ---- */
 var stream=null,raf=0,live=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),det=null,slow=0,lit=false,starting=false;
-if("BarcodeDetector"in window)try{BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf("qr_code")>=0)det=new BarcodeDetector({formats:["qr_code"]})}).catch(function(){})}catch(e){}
+if("BarcodeDetector"in window)try{BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf("qr_code")<0)return;
+  var d=new BarcodeDetector({formats:["qr_code"]}),c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=232;x.fillStyle="#fff";x.fillRect(0,0,232,232);x.fillStyle="#000";
+  "1fd97f,104941,17555d,17525d,175c5d,104041,1fd57f,c00,1e549d,1a524,1a4dfa,30182,e7296,1ca5,1fc8d4,1043ca,174649,175c92,175a9c,105758,1fd32a".split(",").forEach(function(h,r){for(var k=0;k<21;k++)if(parseInt(h,16)>>(20-k)&1)x.fillRect(32+k*8,32+r*8,8,8)});
+  return d.detect(c).then(function(z){if(z.length&&z[0].rawValue==="OK")det=d})}).catch(function(){})}catch(e){} /* some phones claim a reader that never works */
 async function decode(c,x,both){
   if(det)try{var r=await det.detect(c);if(r.length&&r[0].rawValue)return r[0].rawValue}catch(e){det=null}
   var q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:both?"attemptBoth":"dontInvert"});return q&&q.data||null;
@@ -204,20 +207,23 @@ async function camOn(){
 $("camGo").onclick=camOn;$("camStop").onclick=camOff;
 $("torch").onclick=async function(){if(!stream)return;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!lit}]});lit=!lit;this.textContent=lit?"Turn the light off":"Turn the light on"}catch(e){this.hidden=true}};
 $("pic").onchange=function(){
-  var f=this.files[0];this.value="";if(!f)return;camOff();$("err").textContent="";
-  var img=new Image(),src=URL.createObjectURL(f);
+  var f=this.files[0];if(!f)return;photo(URL.createObjectURL(f));this.value="";
+};
+function photo(src){
+  camOff();$("err").textContent="";
+  var img=new Image();
   img.onerror=function(){URL.revokeObjectURL(src);$("err").textContent="That file isn't a photo we can read."};
   img.onload=async function(){var t=null,c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),sizes=[1600,900,500,2400];
     for(var i=0;i<sizes.length&&!t;i++){var k=Math.min(1,sizes[i]/Math.max(img.width,img.height));c.width=Math.max(1,img.width*k);c.height=Math.max(1,img.height*k);x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);try{t=await decode(c,x,true)}catch(e){}}
     URL.revokeObjectURL(src);t?handle(t):$("err").textContent="No code found in that photo. Try a closer, sharper one."};
   img.src=src;
-};
+}
 document.addEventListener("visibilitychange",function(){if(document.hidden)camOff()});
 addEventListener("pagehide",reset);
 $("size").onclick=function(){var b=document.documentElement.classList.toggle("big");this.setAttribute("aria-pressed",b);try{localStorage.setItem("kynBig",b?"1":"0")}catch(e){}};
 try{if(localStorage.getItem("kynBig")==="1")$("size").click()}catch(e){}
 if(!live){$("camGo").hidden=true;$("err").textContent="Live camera scanning needs a secure website (https). You can still use a photo of the code."}
-window.TriScan={classify:classify,back:function(){if(!$("home").hidden&&!stream)return false;stream?camOff():reset();return true}};
+window.TriScan={classify:classify,photo:photo,back:function(){if(!$("home").hidden&&!stream)return false;stream?camOff():reset();return true}};
 })();
 </script>
 </body></html>
