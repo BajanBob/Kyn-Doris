@@ -24,7 +24,7 @@ jobs:
         working-directory: trisecure-scanner
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for n in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $n = 3 ] && exit 1; sleep 60; done
           cp app/build/outputs/apk/debug/app-debug.apk ../TriSecure-QR-Code-Scanner.apk
       - name: Try it on an emulated phone
         run: |
