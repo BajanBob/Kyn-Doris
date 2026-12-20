@@ -31,13 +31,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           IMG="system-images;android-34;google_apis;x86_64"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated > emu.log 2>&1 &)
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emu.log; exit 1; }
           sleep 20
           bash trisecure-scanner/test/emulator.sh TriSecure-QR-Code-Scanner.apk trisecure-scanner/test/jane-doe-test-passport.png
+      - name: Show small screenshots in the log
+        if: always()
+        run: |
+          which convert || sudo apt-get install -y -qq imagemagick > /dev/null
+          for f in shots/*.png; do [ -f "$f" ] && echo "SHOT $(basename "$f") $(convert "$f" -resize 360x -quality 60 jpg:- | base64 -w0)"; done || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
