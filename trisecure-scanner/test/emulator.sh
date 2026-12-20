@@ -3,6 +3,9 @@
 set -eu
 P=bb.kyn.trisecure.scanner; mkdir -p shots
 adb install -r "$1"
+adb push "$2" /sdcard/Pictures/test-code.png
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-code.png > /dev/null
+for n in $(seq 1 15); do adb shell content query --uri content://media/external/images/media --projection _display_name | grep -q test-code && break; sleep 3; done
 adb shell dumpsys package $P | grep -q 'android.permission.INTERNET' && { echo "unexpected INTERNET permission"; exit 1; }
 ui(){ for n in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/u.xml > ui.xml && return 0; sleep 2; done; return 1; }
 see(){ for n in $(seq 1 20); do ui && grep -qi -- "$1" ui.xml && { echo "OK: $1"; return 0; }; sleep 3; done; echo "MISSING: $1"; cat ui.xml; adb exec-out screencap -p > shots/fail.png; adb logcat -d | grep -iE 'chromium|AndroidRuntime' | tail -40; exit 1; }
@@ -19,7 +22,6 @@ tap "Scan with my camera"
 tap "While using the app"
 see "Stop the camera"; sleep 4; adb exec-out screencap -p > shots/2-camera.png
 adb shell input keyevent BACK; see "Scan with my camera"
-adb push "$2" /sdcard/Download/test-code.png; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/test-code.png >/dev/null
 tap "Use a photo of the code"; sleep 4; adb exec-out screencap -p > shots/3-picker.png
 tap "Photo taken on"
 see "Passport found"; adb exec-out screencap -p > shots/4-passport.png
