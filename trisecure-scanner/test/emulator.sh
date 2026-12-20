@@ -22,7 +22,10 @@ tap "Scan with my camera"
 tap "While using the app"
 see "Stop the camera"; sleep 4; adb exec-out screencap -p > shots/2-camera.png
 adb shell input keyevent BACK; see "Scan with my camera"
-tap "Use a photo of the code"; sleep 4; adb exec-out screencap -p > shots/3-picker.png
+for n in $(seq 1 10); do   # the picker's own list lags behind storage: reopen it until the photo shows
+  tap "Use a photo of the code"; sleep 5; ui; grep -q "Photo taken on" ui.xml && break
+  adb shell input keyevent BACK; adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1 || true; sleep 10
+done; adb exec-out screencap -p > shots/3-picker.png
 tap "Photo taken on"
 see "Passport found"; adb exec-out screencap -p > shots/4-passport.png
 tap "6-digit KYN PIN"; adb shell input text 246810; adb shell input keyevent ENTER
