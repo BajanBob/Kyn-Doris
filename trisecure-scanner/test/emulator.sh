@@ -21,7 +21,7 @@ see "Stop the camera"; sleep 4; adb exec-out screencap -p > shots/2-camera.png
 adb shell input keyevent BACK; see "Scan with my camera"
 adb push "$2" /sdcard/Download/test-code.png; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/test-code.png >/dev/null
 tap "Use a photo of the code"; sleep 4; adb exec-out screencap -p > shots/3-picker.png
-tap "test-code"
+tap "Photo taken on"
 see "Passport found"; adb exec-out screencap -p > shots/4-passport.png
 tap "6-digit KYN PIN"; adb shell input text 246810; adb shell input keyevent ENTER
 see "Jane Doe"; adb exec-out screencap -p > shots/5-open.png
