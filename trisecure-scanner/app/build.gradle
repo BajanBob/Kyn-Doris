@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace = 'bb.kyn.trisecure.scanner'
+    compileSdk = 36
+    defaultConfig {
+        applicationId 'bb.kyn.trisecure.scanner'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0.0-test1'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

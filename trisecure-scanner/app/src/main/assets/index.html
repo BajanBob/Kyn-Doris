@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0A4F43">
+<title>TriSecure QR Code Scanner</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A4F43'/%3E%3Cpath d='M7 13V7h6M19 7h6v6M25 19v6h-6M13 25H7v-6' fill='none' stroke='%23F4C542' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--green:#0A4F43;--ink:#12251F;--soft:#4A5D57;--gold:#F4C542;--bg:#EEF3F0;--card:#fff;--line:#CBD8D2;--ok:#17693F;--warn:#8A5200;--bad:#A81C1C;--fs:18px}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}html.big{--fs:23px}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.5 Verdana,"DejaVu Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff}
+.bar{max-width:600px;margin:auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar b{font-size:1.15rem;line-height:1.2}.bar span{display:block;font-size:.8rem;font-weight:400}
+.bar button{width:auto;min-height:48px;min-width:56px;padding:6px 12px;background:transparent;border:2px solid #fff;color:#fff;margin:0}
+main{max-width:600px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 8px}h2{font-size:1.3rem;line-height:1.3;margin:0 0 8px;overflow-wrap:anywhere}p{margin:0 0 12px}
+button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:12px 16px;margin:12px 0 0;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green);font-family:inherit;font-weight:700;font-size:1.05rem;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer}
+.main{background:var(--green);color:#fff}button:disabled{opacity:.6}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}h2:focus{outline:none}
+.view{position:relative;aspect-ratio:1;background:#000;border-radius:16px;overflow:hidden;margin-top:12px}
+.view video{width:100%;height:100%;object-fit:cover;display:block}
+.view::after{content:"";position:absolute;inset:8%;border-radius:12px;border:4px solid var(--gold);pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-top:4px}
+.tag{display:inline-block;font-weight:700;font-size:.9rem;padding:4px 12px;border-radius:8px;margin-bottom:12px;color:#fff;background:var(--soft)}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;max-height:12em;overflow:auto}
+.err{color:var(--bad);font-weight:700;margin-top:12px}.err:empty,.note:empty{display:none}
+.note{font-size:.88rem;color:var(--soft);margin-top:20px}
+ul{margin:0 0 12px;padding-left:1.2em}
+dl{margin:0}dl div,.reads div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:10px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+label.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=password]{width:100%;font-family:inherit;font-weight:700;font-size:1.7rem;line-height:1.2;letter-spacing:.35em;text-align:center;padding:12px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--ink)}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.file:focus-within{outline:4px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="bar"><b>TriSecure<span>QR Code Scanner</span></b><button id="size" type="button" aria-pressed="false" aria-label="Larger text">A+</button></div></header>
+<main>
+ <section id="home">
+  <h1>Scan a QR code</h1>
+  <p>See what a code does before anything opens.</p>
+  <button class="main" id="camGo" type="button">Scan with my camera</button>
+  <div id="camBox" hidden>
+   <div class="view"><video id="vid" playsinline muted></video></div>
+   <p id="hint" style="margin:12px 0 0" role="status">Hold the code inside the gold frame.</p>
+   <button id="torch" type="button" hidden>Turn the light on</button>
+   <button id="camStop" type="button">Stop the camera</button>
+  </div>
+  <label class="btn file">Use a photo of the code<input type="file" id="pic" accept="image/*"></label>
+  <p class="err" id="err" role="alert"></p>
+  <p class="note">Codes are read on your phone. Nothing you scan is saved or sent. This scanner does not confirm your cover or approve claims.</p>
+ </section>
+ <section id="result" class="card" hidden></section>
+</main>
+<script src="jsQR.js"></script>
+<script>
+(function(){
+"use strict";
+/* SETTINGS: websites shown as "Official". Add TriSecure's own website here once confirmed, e.g. "example.com". */
+var OFFICIAL=["kynpharmacy.com"];
+/* Names scammers may copy. A site using one of these that is not in OFFICIAL gets a red warning. */
+var NAMES=["trisecure","kynpharm","kynhealth","kynpassport"];
+var SHORT=["bit.ly","tinyurl.com","t.co","goo.gl","is.gd","ow.ly","cutt.ly","rebrand.ly","rb.gy","shorturl.at","qrco.de","tiny.cc","buff.ly","t.ly"];
+
+var $=function(i){return document.getElementById(i)},enc=new TextEncoder(),dec=new TextDecoder();
+var subtle=window.crypto&&crypto.subtle,timer=0,fails=0,lockUntil=0,session=0;
+function el(t,a,kids){var n=document.createElement(t);for(var k in a||{})k==="text"?n.textContent=a[k]:k==="on"?n.onclick=a[k]:n.setAttribute(k,a[k]);(kids||[]).forEach(function(c){c&&n.appendChild(c)});return n}
+
+/* ---- What is in the code? Pure function, returns {kind,...} ---- */
+function isOfficial(h){return OFFICIAL.some(function(d){return h===d||h.endsWith("."+d)})}
+function classify(raw){
+  var t=String(raw).trim(),m;
+  /* A passport is only ever opened here, whatever address is wrapped around it. */
+  if(m=t.match(/(?:^|#)(KYN1\.[A-Za-z0-9_-]{120,})$/))return{kind:"passport",code:m[1]};
+  if(m=t.match(/(?:^|#)(QC2\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/))return{kind:"contact",code:m[1]};
+  if(m=t.match(/^tel:([+\d][\d\s().-]{2,24})$/i))return{kind:"phone",value:m[1]};
+  if(m=t.match(/^(?:smsto|sms):([+\d][\d\s().-]{2,24})/i))return{kind:"sms",value:m[1]};
+  if(m=t.match(/^mailto:([^?\s]+@[^?\s]+)/i))return{kind:"email",value:safeDecode(m[1])};
+  if(/^WIFI:/i.test(t)){m=t.match(/(?:^WIFI:|;)S:((?:\\.|[^;\\])*)/i);return{kind:"wifi",value:m?m[1].replace(/\\(.)/g,"$1"):""}}
+  if(/^otpauth/i.test(t))return{kind:"secret"};
+  if(/^BEGIN:VCARD/i.test(t)){m=t.match(/^FN[^:\r\n]*:(.+)$/mi);return{kind:"text",title:m?"Contact card: "+m[1].trim():"Contact card",value:t}}
+  if(/^www\.\S+$/i.test(t)||/^https?:\/\//i.test(t)){
+    var u;try{u=new URL(/^www\./i.test(t)?"https://"+t:t)}catch(e){return{kind:"text",title:"This code holds text",value:t}}
+    return link(u);
+  }
+  if(/^[a-z][a-z0-9+.-]*:\S/i.test(t)&&!/^[a-z]+:\s/i.test(t)){if(/^(javascript|data|file|intent|blob|vbscript|market|itms[a-z-]*|android-app):/i.test(t))return{kind:"blocked",value:t}}
+  return{kind:"text",title:"This code holds text",value:t};
+}
+function safeDecode(s){try{return decodeURIComponent(s)}catch(e){return s}}
+function link(u){
+  var h=u.hostname.toLowerCase().replace(/\.$/,""),why=[],flat=h.replace(/[^a-z0-9]/g,"").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/5/g,"s");
+  if(u.username||u.password)why.push("The address is written to hide where it really goes.");
+  if(/^\d+(\.\d+){3}$/.test(h)||h[0]==="[")why.push("It uses a number instead of a website name.");
+  if(/(^|\.)xn--/.test(h))why.push("It uses look-alike letters.");
+  if(!isOfficial(h)&&NAMES.some(function(n){return flat.indexOf(n)>=0}))why.push("It uses a name like ours, but it is not on our list of official websites.");
+  if(/\.(apk|exe|msi|scr|bat|dmg|ipa)$/i.test(u.pathname)&&!isOfficial(h))why.push("It downloads an app or program.");
+  var r={kind:"link",url:u.href,host:h,why:why};
+  if(why.length)r.level="bad";
+  else if(isOfficial(h)&&u.protocol==="https:"&&!u.port)r.level="ok";
+  else{r.level="unknown";
+    if(u.protocol!=="https:")why.push("The connection is not secure, so others could see what you type.");
+    if(SHORT.indexOf(h.replace(/^www\./,""))>=0)why.push("It is a shortened link, so the final website is hidden.");
+    if(h==="wa.me"||h==="api.whatsapp.com"){var n=(u.pathname.match(/\d{6,}/)||[u.searchParams.get("phone")||""])[0].replace(/\D/g,"");if(n)r.wa=n}}
+  return r;
+}
+
+/* ---- Passport decryption: same format as the KYN Health Passport (AES-256-GCM, PIN hardened by PBKDF2) ---- */
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function gdec(k,iv,ct){return new Uint8Array(await subtle.decrypt({name:"AES-GCM",iv:iv},k,ct))}
+async function openPassport(p,pin){
+  var r=b64(p.slice(5)),b=await subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
+  var kek=await subtle.deriveKey({name:"PBKDF2",salt:r.slice(0,16),iterations:310000,hash:"SHA-256"},b,{name:"AES-GCM",length:256},false,["decrypt"]);
+  var k=await subtle.importKey("raw",await gdec(kek,r.slice(16,28),r.slice(28,76)),{name:"AES-GCM"},false,["decrypt"]);
+  return JSON.parse(dec.decode(await gdec(k,r.slice(76,88),r.slice(88))));
+}
+
+/* ---- Screens ---- */
+function again(main){return el("button",{type:"button",class:main?"main":"",text:"Scan another code",on:function(){reset();if(live)camOn()}})}
+function go(text,href,main){return el("a",{class:"btn"+(main?" main":""),href:href,rel:"noopener noreferrer",target:/^https/.test(href)?"_blank":"_self",text:text})}
+function show(tag,cls,title,kids){
+  var R=$("result"),h=el("h2",{tabindex:"-1",text:title});
+  R.replaceChildren.apply(R,[el("span",{class:"tag "+cls,text:tag}),h].concat(kids.filter(Boolean)));
+  $("home").hidden=true;R.hidden=false;scrollTo(0,0);h.focus({preventScroll:true});
+}
+function reset(){session++;clearTimeout(timer);camOff();$("result").replaceChildren();$("result").hidden=true;$("home").hidden=false;$("err").textContent="";scrollTo(0,0)}
+function P(t){return el("p",{text:t})}
+function handle(raw){
+  camOff();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  var r=classify(raw),v=r.value,num=function(){return v.replace(/[^\d+]/g,"")};
+  if(r.kind==="passport")return askPin(r.code);
+  if(r.kind==="contact")return show("KYN QR Contact","","A locked contact label",[P("KYN's reader checks that the label is genuine, then shows the phone numbers and email inside."),go("Open in KYN's reader","https://www.kynpharmacy.com/passport/qr/#"+r.code,true),again()]);
+  if(r.kind==="link"){
+    var list=r.why.length?el("ul",{},r.why.map(function(w){return el("li",{text:w})})):null,addr=el("p",{class:"addr",text:r.url});
+    if(r.level==="ok")return show("Official website","ok",r.host,[addr,go("Open this website",r.url,true),again()]);
+    if(r.level==="bad")return show("Do not open","bad",r.host,[P("This link looks unsafe."),list,addr,P("If someone asked you to scan it, contact TriSecure using the details on your plan documents."),again(true)]);
+    if(r.wa)return show("Check the number","warn","WhatsApp chat with +"+r.wa,[P("Make sure you know this number before you send any personal details."),go("Open WhatsApp",r.url),again(true)]);
+    return show("Not an official website","warn",r.host,[P("We don't know this website. Only open it if you trust where the code came from, and don't enter your PIN or ID number there."),list,addr,go("Open it anyway",r.url),again(true)]);
+  }
+  if(r.kind==="phone")return show("Phone number","",v,[P("Check that you know this number."),go("Call","tel:"+num(),true),again()]);
+  if(r.kind==="sms")return show("Text message","","Text "+v,[P("Check that you know this number."),go("Write a text","sms:"+num(),true),again()]);
+  if(r.kind==="email")return show("Email address","",v,[P("Check that you know this address."),go("Write an email","mailto:"+encodeURIComponent(v).replace(/%40/g,"@"),true),again()]);
+  if(r.kind==="wifi")return show("Wi-Fi network","",v||"Unnamed network",[P("To join, scan this code with your phone's own camera app. Only join networks you trust."),again(true)]);
+  if(r.kind==="secret")return show("Keep this private","warn","A login security code",[P("This sets up sign-in codes for an account. Don't share it. Scan it only with your authenticator app."),again(true)]);
+  if(r.kind==="blocked")return show("Do not open","bad","This code tries to run something on your phone",[el("p",{class:"addr",text:v}),again(true)]);
+  show("Text","",r.title,[el("p",{class:"addr",text:v}),again(true)]);
+}
+function askPin(code){
+  if(!subtle)return show("KYN Health Passport","ok","Passport found",[P("This page must be opened from a secure website (https) to unlock a passport."),again(true)]);
+  var mine=++session,inp=el("input",{type:"password",id:"pin",inputmode:"numeric",maxlength:"6",autocomplete:"off"}),e=el("p",{class:"err",role:"alert"});
+  var b=el("button",{type:"submit",class:"main",text:"Open my passport"}),f=el("form",{novalidate:""},[el("label",{class:"l",for:"pin",text:"Your 6-digit KYN PIN"}),inp,e,b]);
+  f.onsubmit=async function(ev){ev.preventDefault();var pin=inp.value.trim();e.textContent="";
+    if(Date.now()<lockUntil){e.textContent="Too many tries. Wait one minute, then try again.";return}
+    if(!/^\d{6}$/.test(pin)){e.textContent="Your PIN has 6 digits.";inp.focus();return}
+    b.disabled=true;b.textContent="Opening…";var d=null;
+    try{d=await openPassport(code,pin)}catch(x){}
+    inp.value="";b.disabled=false;b.textContent="Open my passport";
+    if(mine!==session)return;
+    if(d){fails=0;return passport(d)}
+    if(++fails>=5){fails=0;lockUntil=Date.now()+60000;e.textContent="Too many tries. Wait one minute, then try again."}
+    else{e.textContent="That PIN didn't open the passport. Try again.";inp.focus()}
+  };
+  show("KYN Health Passport","ok","Passport found",[P("Type your PIN to see what is inside. It opens on this phone only."),f,again()]);
+}
+var M={bp:["Blood pressure","mmHg"],glu:["Fasting glucose","mmol/L"],pulse:["Pulse","bpm"],chol:["Total cholesterol","mmol/L"],spo2:["Oxygen (SpO2)","%"]},L={n:["Normal","ok"],b:["Watch","warn"],h:["See a doctor","warn"],c:["Danger","bad"]};
+function date(s){var d=new Date(s+"T00:00:00");return isNaN(d)?String(s||""):d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+function passport(p){
+  var t=new Date(),iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"),old=p.e&&p.e<iso;
+  var rows=[["Passport code",p.c],["Valid to",p.e&&date(p.e)],["Date of birth",p.d&&date(p.d)],["Doctor",p.dr==="none"?"No regular doctor":p.dr]].filter(function(x){return x[1]});
+  var dl=el("dl",{},rows.map(function(x){return el("div",{},[el("dt",{text:x[0]}),el("dd",{text:x[1]})])}));
+  var rd=Object.entries(p.r||{}).map(function(x){var m=M[x[0]]||[x[0],""],s=L[x[1][1]];return el("div",{},[el("span",{},[el("b",{text:m[0]}),el("br"),el("span",{text:date(x[1][2])})]),el("span",{},[el("b",{text:x[1][0]+" "+m[1]+" "}),s&&el("span",{class:"tag "+s[1],style:"margin:0",text:s[0]})])])});
+  show(old?"Passport expired":"Passport in date",old?"bad":"ok",p.n||"KYN Health Passport",[dl,el("h2",{text:"Latest readings",style:"margin-top:24px"}),rd.length?el("div",{class:"reads"},rd):P("No readings recorded yet."),el("button",{type:"button",class:"main",text:"Close and clear",on:reset}),el("p",{class:"note",text:"This screen clears itself after 5 minutes."})]);
+  clearTimeout(timer);timer=setTimeout(reset,300000);
+}
+
+/* ---- Camera and photos ---- */
+var stream=null,raf=0,live=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),det=null,slow=0,lit=false,starting=false;
+if("BarcodeDetector"in window)try{BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf("qr_code")>=0)det=new BarcodeDetector({formats:["qr_code"]})}).catch(function(){})}catch(e){}
+async function decode(c,x,both){
+  if(det)try{var r=await det.detect(c);if(r.length&&r[0].rawValue)return r[0].rawValue}catch(e){det=null}
+  var q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:both?"attemptBoth":"dontInvert"});return q&&q.data||null;
+}
+function camOff(){cancelAnimationFrame(raf);clearTimeout(slow);if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;lit=false;$("camBox").hidden=true;$("torch").hidden=true;$("camGo").hidden=!live}
+async function camOn(){
+  if(starting||stream)return;starting=true;$("err").textContent="";
+  var s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){starting=false;$("err").textContent=e.name==="NotAllowedError"?"Camera use is blocked. Allow it in your phone's settings, or use a photo of the code.":"The camera didn't open. Close other apps using it, or use a photo of the code.";return}
+  starting=false;if(document.hidden||$("home").hidden){s.getTracks().forEach(function(t){t.stop()});return}
+  stream=s;var v=$("vid");v.srcObject=s;$("camBox").hidden=false;$("camGo").hidden=true;try{await v.play()}catch(e){}
+  var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
+  $("torch").hidden=!cap.torch;$("torch").textContent="Turn the light on";$("hint").textContent="Hold the code inside the gold frame.";
+  slow=setTimeout(function(){$("hint").textContent="Still looking. Move a little closer, hold steady and avoid glare."},9000);
+  var c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),n=0;
+  (async function tick(){
+    if(stream!==s)return;
+    if(v.videoWidth){ /* read exactly the square the member sees */
+      var z=Math.min(v.videoWidth,v.videoHeight),k=Math.min(z,1080);c.width=c.height=k;
+      x.drawImage(v,(v.videoWidth-z)/2,(v.videoHeight-z)/2,z,z,0,0,k,k);
+      var t=null;try{t=await decode(c,x,++n%6===0)}catch(e){}
+      if(stream!==s)return;if(t)return handle(t);
+    }
+    raf=requestAnimationFrame(tick);
+  })();
+}
+$("camGo").onclick=camOn;$("camStop").onclick=camOff;
+$("torch").onclick=async function(){if(!stream)return;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!lit}]});lit=!lit;this.textContent=lit?"Turn the light off":"Turn the light on"}catch(e){this.hidden=true}};
+$("pic").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;camOff();$("err").textContent="";
+  var img=new Image(),src=URL.createObjectURL(f);
+  img.onerror=function(){URL.revokeObjectURL(src);$("err").textContent="That file isn't a photo we can read."};
+  img.onload=async function(){var t=null,c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),sizes=[1600,900,500,2400];
+    for(var i=0;i<sizes.length&&!t;i++){var k=Math.min(1,sizes[i]/Math.max(img.width,img.height));c.width=Math.max(1,img.width*k);c.height=Math.max(1,img.height*k);x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);try{t=await decode(c,x,true)}catch(e){}}
+    URL.revokeObjectURL(src);t?handle(t):$("err").textContent="No code found in that photo. Try a closer, sharper one."};
+  img.src=src;
+};
+document.addEventListener("visibilitychange",function(){if(document.hidden)camOff()});
+addEventListener("pagehide",reset);
+$("size").onclick=function(){var b=document.documentElement.classList.toggle("big");this.setAttribute("aria-pressed",b);try{localStorage.setItem("kynBig",b?"1":"0")}catch(e){}};
+try{if(localStorage.getItem("kynBig")==="1")$("size").click()}catch(e){}
+if(!live){$("camGo").hidden=true;$("err").textContent="Live camera scanning needs a secure website (https). You can still use a photo of the code."}
+window.TriScan={classify:classify,back:function(){if(!$("home").hidden&&!stream)return false;stream?camOff():reset();return true}};
+})();
+</script>
+</body></html>
